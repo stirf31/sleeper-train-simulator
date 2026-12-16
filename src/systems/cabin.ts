@@ -915,7 +915,7 @@ export class CabinSystem implements WorldSystem {
       e.c.multiplyScalar(Math.exp(-(Math.abs(v) * dt / 4.0 + (tunnel ? 0 : dt / 1.5))));
     }
     // ---- selection with hysteresis: incumbents need a rival 35 % stronger to be displaced (exactly the nearer lamp
-    // in a bore). One slot is always left free for the light that is fading out.
+    // in a bore). Reserve capacity for a normal crossfade. Several beams can retire together.
     const K = this.beamSlots, pick = K - 1;
     const scoreOf = new Map(cands.map((c) => [c.id, c.score] as const));
     const ranked = [...scoreOf.entries()].map(([id, sc]) => [id, sc * (L.get(id)?.sel ? (tunnel ? 1.0 : 1.35) : 1)] as const)
@@ -925,16 +925,41 @@ export class CabinSystem implements WorldSystem {
     // goes away while we are stopped still fades (except in a bore, where a stopped train holds its lamp)
     const rate = Math.abs(v) * dt / (tunnel ? 1.0 : 3.0) + (tunnel ? 0 : dt / 0.6);
     const a = 1 - Math.exp(-rate);
+    // A weight may rise only after the beam has a shader slot. Otherwise a second
+    // handover can push a still-visible patch below the top K in a single frame.
+    let occupied = 0, retiring = 0;
     for (const [id, e] of L) {
       e.sel = chosen.has(id);
-      e.w += ((e.sel ? 1 : 0) - e.w) * a;
-      if (!e.sel && (e.w < 0.01 || lum(e.c) * e.w < 2e-4)) L.delete(id);
+      if (e.slot >= 0) {
+        occupied++;
+        if (!e.sel) retiring++;
+      }
+    }
+    const waiting = chosen.size + retiring > K;
+    for (const [id, e] of L) {
+      if (e.sel) continue;
+      if (e.slot < 0) { L.delete(id); continue; }
+      // Under contention finish the low-weight tail in finite travel distance.
+      // The smoothstep used below eases the final approach to zero.
+      e.w = Math.max(0, e.w - Math.max(e.w * a, waiting ? 0.5 * a : 0));
+      if (e.w < 0.01 || lum(e.c) * e.w < 2e-4) {
+        L.delete(id);
+        occupied--;
+      }
+    }
+    // Chosen is ordered by score. Waiting sources start from zero when admitted.
+    for (const id of chosen) {
+      const e = L.get(id)!;
+      if (e.slot < 0) {
+        if (occupied >= K) continue;
+        occupied++;
+      }
+      e.w += (1 - e.w) * a;
     }
     // ---- fill the beam slots by effective contribution; brightness keeps its order (a near / bright source is
     // stronger) but is soft-compressed, and the sum is held to a gentle total so the cabin stays dark
     const out = [...L.entries()].map(([id, e]) => ({ id, e, eff: lum(e.c) * e.w * e.w * (3 - 2 * e.w) }))
       .sort((x, y) => y.eff - x.eff);
-    while (L.size > 16) { const last = out.pop(); if (!last) break; L.delete(last.id); }
     let total = 0;
     const lv: number[] = [];
     for (let k = 0; k < K; k++) {
@@ -1116,10 +1141,8 @@ export class CabinSystem implements WorldSystem {
           ${lightsBegin}
           #if defined( RE_Direct )
           {
-            // the key beam: the one outside light best placed at the window (a lamp, or a sign in Tokyo) casts a
-            // single soft window patch that glides across the cabin; a second slot carries the previous one while
-            // it fades out. Every other sign only tints the soft window light (uWinSky / uWinSnow).
-            for (int bi = 0; bi < ${this.tier === 'low' ? 3 : 4}; bi++) {
+            // Active and retiring window projections share the same bounded slot budget.
+            for (int bi = 0; bi < ${this.beamSlots}; bi++) {
               vec4 sp = uKeyPos[bi]; vec3 sc = uKeyCol[bi] * uBeamGain;
               if (sc.r + sc.g + sc.b < 1e-4) continue;
               vec3 sl = (uCabinInv * vec4(sp.xyz, 1.0)).xyz;
