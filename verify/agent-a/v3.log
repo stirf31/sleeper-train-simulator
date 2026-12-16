@@ -1,0 +1,18 @@
+127.0.0.1 - - [14/Dec/2026 23:58:41] "GET /?test&biome=tokyo4500&quality=high HTTP/1.1" 200 -
+127.0.0.1 - - [14/Dec/2026 23:58:41] "GET /assets/main.js HTTP/1.1" 200 -
+127.0.0.1 - - [14/Dec/2026 23:58:49] "GET /favicon.svg HTTP/1.1" 200 -
+window {'calls': 68, 'triangles': 538684, 'programs': 43}
+street-low {'calls': 63, 'triangles': 463243, 'programs': 62}
+street-low2 {'calls': 61, 'triangles': 463553, 'programs': 62}
+wide-high {'calls': 48, 'triangles': 460870, 'programs': 62}
+horizon {'calls': 69, 'triangles': 465607, 'programs': 62}
+canyon {'calls': 63, 'triangles': 547823, 'programs': 62}
+shuto {'calls': 63, 'triangles': 534505, 'programs': 62}
+arcology {'calls': 69, 'triangles': 572721, 'programs': 62}
+bay {'calls': 54, 'triangles': 551370, 'programs': 62}
+tk-deco-arcology:136x356=48k | tk-zakkyo-pencil:263x302=79k | tk-brutalist-mega:70x222=16k | tk-glass-monolith:93x440=41k | tk-energy-pylon:14x272=4k | tk-capsule-stack:46x560=26k | tk-temple-podium:9x202=2k | tk-infrastructure:200x210=42k | tk-far-field:112x222=25k | tk-kit-small:383x116=44k | tk-kit-large:418x152=64k | tk-lattices:20x12=0k | tk-steam:27x4=0k | tk-beams:30x28=1k | tk-neon-signs:1019x2=2k | tk-neon-pieces:2139x12=26k | tk-neon-kinetic:408x16=7k | tk-street:1x17280=17k | tk-water:1x5760=6k | tokyo-viaduct:1x14820=15k | tk-clouds:1x2=0k || TOTAL 464k
+errors 4
+  warning: [.WebGL-0x138c0036a000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+  warning: [.WebGL-0x138c0036a000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+  warning: [.WebGL-0x138c0036a000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+  warning: [.WebGL-0x138c0036a000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)

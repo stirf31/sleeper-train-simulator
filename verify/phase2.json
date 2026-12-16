@@ -1,0 +1,9 @@
+[
+ {"modes": ["seated", "bed"]},
+ {"jump": ["chalet", 220], "steps": 120, "modes": ["seated", "wide"]},
+ {"jump": ["crossing", 5], "steps": 30, "modes": ["front34"]},
+ {"jump": ["open", 180], "steps": 120, "modes": ["window", "tracking"]},
+ {"jump": ["station", 120], "steps": 120, "modes": ["seated", "tracking"]},
+ {"jump": ["tunnel", 12], "steps": 20, "modes": ["rear"]},
+ {"jump": ["tunnel", 150], "steps": 60, "modes": ["seated", "bed"]}
+]

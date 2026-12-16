@@ -1,0 +1,145 @@
+{
+ "km": 8,
+ "windows": 67,
+ "msPerLayout": 22.9,
+ "placementsPerWindow": 1081,
+ "placementsPerKm": 1059,
+ "family": {
+  "lightbox-blade": 34,
+  "kanji-column": 29.2,
+  "marquee": 13.6,
+  "telemetry": 7.9,
+  "neon-script": 7.9,
+  "emblem": 5.4,
+  "synthwave": 2,
+  "holo-portrait": 0
+ },
+ "aspect": {
+  "vertical": 63.2,
+  "wide": 31.4,
+  "square": 5.4
+ },
+ "palette": {
+  "vermilion": 19.2,
+  "amber": 18,
+  "white": 15.1,
+  "cyan": 13.3,
+  "mixed": 7.3,
+  "magenta": 7.2,
+  "green": 7.2,
+  "blue": 6.8,
+  "violet": 5.8
+ },
+ "paletteGroups": {
+  "warm": 52.4,
+  "cool": 33.2,
+  "mixed": 7.3,
+  "green": 7.2
+ },
+ "mount": {
+  "blade": 41.9,
+  "flush": 26.2,
+  "freestanding": 18.5,
+  "roof": 11.1,
+  "soffit": 2.4
+ },
+ "slot": {
+  "blade": 37.7,
+  "standee": 17.6,
+  "marquee": 12.3,
+  "roof": 11.1,
+  "telemetry": 10.2,
+  "banner": 4.1,
+  "emblem": 2.5,
+  "soffit": 2.4,
+  "panel": 1.2,
+  "totem": 0.9,
+  "band": 0
+ },
+ "heroCount": 3,
+ "heroSharePct": 0.04,
+ "heroMinGap": 573.6,
+ "characterAllSharePct": 0.38,
+ "characterAllMinGap": 165.4,
+ "minSameDesignBig": 29.6,
+ "minSameDesignSmall": 13,
+ "sameDesignWithinRadiusPairs": 39,
+ "sameDesignViolAtBlockBoundary": 26,
+ "aspectMismatch": 0,
+ "edgeClearanceViolations": 0,
+ "paletteAdjacencyViolations": 6,
+ "adjacentPairs": 7196,
+ "relaxedPalette": 50,
+ "relaxedDedup": 115,
+ "skippedSlots": 660,
+ "brightness": {
+  "mean": 0.9,
+  "min": 0.6,
+  "max": 1.4,
+  "bigBoardsMean": 0.68
+ },
+ "stabilityPct": 100,
+ "mega": {
+  "after": {
+   "screensPerKm": 3.13,
+   "holosPerKm": 0.5,
+   "catsPerKm": 2.5,
+   "campaigns": {
+    "\u30c0\u30a4\u30bd\u30f3\u96fb\u529b Dyson power": 7,
+    "\u30cd\u30aa\u9152 neo sake": 9,
+    "\u8ecc\u9053\u30db\u30c6\u30eb orbital hotel": 1,
+    "\u91cf\u5b50\u30e9\u30fc\u30e1\u30f3 quantum ramen": 5,
+    "\u8a18\u61b6\u65c5\u884c memory travel": 2,
+    "\u661f\u9593\u9244\u9053 interstellar railway": 1
+   },
+   "hoshimiScreenShare": 36,
+   "minScreenGap": 200.1,
+   "minSameCampaignGap": 680.7,
+   "minCharacterGap": 200.1,
+   "minCatGap": 189.4,
+   "minHoloGap": 958.2
+  },
+  "before": {
+   "screensPerKm": 40.75,
+   "holosPerKm": 6.5,
+   "catsPerKm": 24,
+   "campaigns": {
+    "\u8ecc\u9053\u30db\u30c6\u30eb orbital hotel": 53,
+    "\u8a18\u61b6\u65c5\u884c memory travel": 44,
+    "\u661f\u9593\u9244\u9053 interstellar railway": 43,
+    "\u6708\u9762\u30ea\u30be\u30fc\u30c8 lunar resort": 45,
+    "\u30cd\u30aa\u9152 neo sake": 49,
+    "\u30c0\u30a4\u30bd\u30f3\u96fb\u529b Dyson power": 41,
+    "\u91cf\u5b50\u30e9\u30fc\u30e1\u30f3 quantum ramen": 51
+   },
+   "hoshimiScreenShare": 72.4,
+   "minScreenGap": 0,
+   "minSameCampaignGap": 0.1,
+   "minCharacterGap": 0,
+   "minCatGap": 0.1,
+   "minHoloGap": 0.7
+  },
+  "claimsOffline": {
+   "screensPerKm": 3.13,
+   "holosPerKm": 0.5,
+   "catsPerKm": 2.5,
+   "campaigns": {
+    "\u30c0\u30a4\u30bd\u30f3\u96fb\u529b Dyson power": 7,
+    "\u30cd\u30aa\u9152 neo sake": 9,
+    "\u8ecc\u9053\u30db\u30c6\u30eb orbital hotel": 1,
+    "\u91cf\u5b50\u30e9\u30fc\u30e1\u30f3 quantum ramen": 5,
+    "\u8a18\u61b6\u65c5\u884c memory travel": 2,
+    "\u661f\u9593\u9244\u9053 interstellar railway": 1
+   },
+   "hoshimiScreenShare": 36,
+   "minScreenGap": 200.1,
+   "minSameCampaignGap": 680.7,
+   "minCharacterGap": 200.1,
+   "minCatGap": 189.4,
+   "minHoloGap": 958.2
+  }
+ },
+ "sockets": 4391,
+ "consoleErrors": [],
+ "consoleErrorsBefore": []
+}

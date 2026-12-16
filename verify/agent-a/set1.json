@@ -1,0 +1,9 @@
+[["window","window",null,null,0],
+ ["street-low","orbit",[6,-12.7,30,-4,-8,-120],null,0],
+ ["street-low2","orbit",[-14,-12.8,10,10,-4,-150],null,0],
+ ["wide-high","orbit",[0,70,60,0,10,-400],null,0],
+ ["horizon","orbit",[0,8,30,400,300,-1500],null,0],
+ ["canyon","orbit",[-3,25,40,30,20,-160],"canyon",200],
+ ["shuto","orbit",[0,45,60,30,0,-200],"shuto",200],
+ ["arcology","orbit",[0,10,60,40,80,-300],"arcology",0],
+ ["bay","orbit",[0,30,40,200,40,-500],"bay",200]]

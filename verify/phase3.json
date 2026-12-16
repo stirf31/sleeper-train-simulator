@@ -1,0 +1,8 @@
+[
+ {"modes": ["seated", "bed", "window", "freelook", "tracking", "rear", "wide", "front34", "orbit"]},
+ {"jump": ["station", 120], "steps": 90, "modes": ["seated"]},
+ {"jump": ["foothills", 300], "steps": 90, "modes": ["front34"]},
+ {"jump": ["pass", 500], "steps": 240, "modes": ["window", "wide"]},
+ {"jump": ["gorge", 300], "steps": 420, "modes": ["seated", "window", "front34", "wide"]},
+ {"jump": ["tunnel", 250], "steps": 60, "modes": ["seated", "tracking"]}
+]
