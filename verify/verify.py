@@ -63,7 +63,7 @@ def run_profile(browser, port, name, ctx_opts, query, scenarios, out, warm_steps
             r['mode'] = tag + mode
             r['enclosure'] = page.evaluate('() => +__NS.state.atmosphere.enclosure.toFixed(2)')
             path = os.path.join(out, f'{name}-{tag}{mode}.png')
-            page.screenshot(path=path)
+            page.screenshot(path=path, timeout=120000)   # slow shared CI runners
             r['screenshot'] = path
             results.append(r)
             print(f'  [{name}] {r["mode"]:20s} calls={r["calls"]:4d} tris={r["triangles"]:7d} encl={r["enclosure"]} render={r["render_s"]}s', flush=True)
