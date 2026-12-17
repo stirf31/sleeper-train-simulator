@@ -43,7 +43,7 @@ PICK = r"""() => {
 }"""
 views = []
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'])
+    b = p.chromium.launch(executable_path=__import__('os').environ.get('CHROME', '/usr/bin/google-chrome'), args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'])
     pg = b.new_page(viewport={'width': W, 'height': H})
     errs = []; pg.on('console', lambda m: errs.append(m.text[:200]) if m.type == 'error' or 'GLSL' in m.text else None); pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
     pg.goto(f'http://127.0.0.1:{srv.server_address[1]}/?test&biome=tokyo4500&quality={Q}')

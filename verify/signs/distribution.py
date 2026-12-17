@@ -45,7 +45,7 @@ def collect(dist, want_sockets):
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     socks, mega, errs = {}, {'screens': {}, 'holos': {}, 'cats': {}}, []
     with sync_playwright() as p:
-        b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'])
+        b = p.chromium.launch(executable_path=__import__('os').environ.get('CHROME', '/usr/bin/google-chrome'), args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'])
         pg = b.new_page(viewport={'width': 480, 'height': 270})
         pg.on('console', lambda m: errs.append(m.text[:300]) if m.type == 'error' else None)
         pg.on('pageerror', lambda e: errs.append(str(e)[:300]))

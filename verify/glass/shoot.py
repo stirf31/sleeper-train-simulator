@@ -26,7 +26,7 @@ def main():
     biomes = os.environ.get('BIOMES', 'hk,tk').split(',')
     port = serve()
     with sync_playwright() as p:
-        b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=ARGS)
+        b = p.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'), args=ARGS)
         ctx = b.new_context(viewport={'width': vw, 'height': vh})
         pg = ctx.new_page(); logs = []
         pg.on('console', lambda m: logs.append(f'{m.type}: {m.text[:400]}'))

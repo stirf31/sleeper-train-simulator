@@ -15,7 +15,7 @@ JS = '''() => { const root = __NS.scene.getObjectByName('tokyo4500'); let calls 
   const arch = {}; for (const s of reg.sockets()) arch[s.archetype] = (arch[s.archetype] || 0) + 1;
   return { tokyoCalls: calls, tokyoTris: Math.round(tris/1000) + 'k', myCalls: mine, myTris: Math.round(mineT/1000) + 'k', chunks: per, kinds, arch, parts: parts.join(' ') }; }'''
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'])
+    b = p.chromium.launch(executable_path=__import__('os').environ.get('CHROME', '/usr/bin/google-chrome'), args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'])
     pg = b.new_page(viewport={'width': 960, 'height': 540})
     errs = []; pg.on('console', lambda m: errs.append(m.type + ': ' + m.text[:400]) if m.type == 'error' or 'GLSL' in m.text else None); pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.goto(f'http://127.0.0.1:{port}/?test&biome=tokyo4500&{Q}')

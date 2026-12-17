@@ -12,7 +12,7 @@ srv = S(('127.0.0.1', 0), h); port = srv.server_address[1]; threading.Thread(tar
 out = os.path.join(ROOT, 'verify', 'out', 'banding'); os.makedirs(out, exist_ok=True)
 res = {}
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox', '--disable-background-networking'])
+    b = p.chromium.launch(executable_path=__import__('os').environ.get('CHROME', '/usr/bin/google-chrome'), args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox', '--disable-background-networking'])
     for tw in (0.0, 1.0):
         pg = b.new_page(viewport={'width': 960, 'height': 540})
         pg.goto(f'http://127.0.0.1:{port}/?test&quality=high&mode=tracking&twilight={tw}')

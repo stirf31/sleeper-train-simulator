@@ -8,7 +8,7 @@ out = sys.argv[1]; os.makedirs(out, exist_ok=True)
 vw, vh = (int(v) for v in os.environ.get('VP', '1280x720').split('x'))
 port = serve()
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=ARGS)
+    b = p.chromium.launch(executable_path=__import__('os').environ.get('CHROME', '/usr/bin/google-chrome'), args=ARGS)
     pg = b.new_page(viewport={'width': vw, 'height': vh}); logs = []
     pg.on('console', lambda m: logs.append(f'{m.type}: {m.text[:300]}'))
     pg.on('pageerror', lambda e: logs.append(f'pageerror: {e}'))

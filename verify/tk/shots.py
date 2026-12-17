@@ -1,6 +1,7 @@
+import os as _os; NS_ROOT = _os.environ.get('NS_ROOT') or _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..'))  # repo root (portable)
 """Tokyo near-field shots. usage: shots.py TAG [DIST] [views...]"""
 import sys
-sys.path.insert(0, '/home/claude/northern-sleeper/northern-sleeper/verify/glass')
+sys.path.insert(0, f'{NS_ROOT}/verify/glass')
 import shoot
 from playwright.sync_api import sync_playwright
 tag = sys.argv[1]
@@ -8,7 +9,7 @@ if len(sys.argv) > 2 and sys.argv[2] != '-': shoot.DIST = sys.argv[2]
 views = sys.argv[3:] or ['window', 'seated', 'tracking', 'wide', 'orbit']
 msgs = []
 with sync_playwright() as pw:
-    b = pw.chromium.launch(executable_path='/usr/bin/google-chrome', args=shoot.ARGS)
+    b = pw.chromium.launch(executable_path=__import__('os').environ.get('CHROME', '/usr/bin/google-chrome'), args=shoot.ARGS)
     port = shoot.serve()
     pg = b.new_page(viewport={'width': 1280, 'height': 720})
     pg.on('console', lambda m: msgs.append(f'{m.type}: {m.text[:200]}') if m.type in ('error', 'warning') else None)
@@ -20,7 +21,7 @@ with sync_playwright() as pw:
     for v in views:
         pg.evaluate(f'() => {{ __NS.setMode("{v}"); __NS.step(30, 1/60); }}')
         r = pg.evaluate('() => __NS.render()')
-        pg.screenshot(path=f'/home/claude/qa/tk/{tag}-{v}.png')
+        pg.screenshot(path=f'{NS_ROOT}/verify/out/qa/tk/{tag}-{v}.png')
         print(v, r['calls'], r['triangles'], flush=True)
     b.close()
 print('console:', msgs[:6])

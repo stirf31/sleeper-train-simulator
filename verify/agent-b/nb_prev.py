@@ -10,7 +10,7 @@ class H(http.server.SimpleHTTPRequestHandler):
 h = functools.partial(H, directory=DIST)
 srv = S(('127.0.0.1', 0), h); port = srv.server_address[1]; threading.Thread(target=srv.serve_forever, daemon=True).start()
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'])
+    b = p.chromium.launch(executable_path=__import__('os').environ.get('CHROME', '/usr/bin/google-chrome'), args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'])
     for v in views:
         pg = b.new_page(viewport={'width': 1280, 'height': 1280 if 'atlas' in Q else 720})
         errs = []

@@ -36,7 +36,7 @@ export function serve(dir) {
   return new Promise((ok) => srv.listen(0, '127.0.0.1', () => ok({ url: `http://127.0.0.1:${srv.address().port}`, close: () => srv.close() })));
 }
 
-export const CHROME = '/usr/bin/google-chrome';
+export const CHROME = process.env.CHROME || '/usr/bin/google-chrome';
 export const ARGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox', '--ignore-gpu-blocklist',
   '--enable-webgl', '--disable-gpu-sandbox', '--disable-background-networking', '--disable-sync', '--no-first-run',
   '--disable-component-update'];

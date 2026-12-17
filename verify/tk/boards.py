@@ -1,6 +1,7 @@
+import os as _os; NS_ROOT = _os.environ.get('NS_ROOT') or _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..'))  # repo root (portable)
 """Close looks at billboards: one LED (two moments) and one printed poster."""
 import sys, json
-sys.path.insert(0, '/home/claude/northern-sleeper/northern-sleeper/verify/glass')
+sys.path.insert(0, f'{NS_ROOT}/verify/glass')
 import shoot
 from playwright.sync_api import sync_playwright
 FIND = '''(want) => { let mesh = null; __NS.scene.traverse(o => { if (o.name === 'tk-mega-screens') mesh = o; });
@@ -12,7 +13,7 @@ FIND = '''(want) => { let mesh = null; __NS.scene.traverse(o => { if (o.name ===
     out.push({ i, W, H, c: [P.x, P.y, P.z], n: [nx / nl, nz / nl] }); }
   out.sort((p, q) => Math.hypot(p.c[0], p.c[2]) - Math.hypot(q.c[0], q.c[2])); return out.slice(0, 3); }'''
 with sync_playwright() as pw:
-    b = pw.chromium.launch(executable_path='/usr/bin/google-chrome', args=shoot.ARGS)
+    b = pw.chromium.launch(executable_path=__import__('os').environ.get('CHROME', '/usr/bin/google-chrome'), args=shoot.ARGS)
     port = shoot.serve()
     pg = b.new_page(viewport={'width': 1100, 'height': 650})
     pg.goto(f'http://127.0.0.1:{port}/?test&quality=high&auto=0&biome=tokyo4500&light=dim', wait_until='load')
@@ -27,5 +28,5 @@ with sync_playwright() as pw:
         cam = [c[0] + n[0] * d, c[1] + 1.5, c[2] + n[1] * d]
         for k, t in enumerate((0, 150)):
             pg.evaluate(f'() => {{ __NS.step({t}, 1/60); __NS.lookAt({cam[0]},{cam[1]},{cam[2]},{c[0]},{c[1]},{c[2]}); __NS.render(); }}')
-            pg.screenshot(path=f'/home/claude/qa/tk/board{want}-{k}.png')
+            pg.screenshot(path=f'{NS_ROOT}/verify/out/qa/tk/board{want}-{k}.png')
     b.close()

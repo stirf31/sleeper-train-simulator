@@ -34,7 +34,7 @@ def luminance(pg, path):
         return s / (p.length / 4); }''', data)
 
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'])
+    b = p.chromium.launch(executable_path=__import__('os').environ.get('CHROME', '/usr/bin/google-chrome'), args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'])
     for prof, opts, q, max_calls in PROFILES:
         ctx = b.new_context(**opts)
         pg = ctx.new_page()

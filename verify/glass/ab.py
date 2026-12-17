@@ -8,7 +8,7 @@ out, biome, mode = sys.argv[1], sys.argv[2], sys.argv[3]; secs = float(sys.argv[
 vw, vh = (int(v) for v in os.environ.get('VP', '2560x1440').split('x'))
 os.makedirs(out, exist_ok=True); port = serve()
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=ARGS)
+    b = p.chromium.launch(executable_path=__import__('os').environ.get('CHROME', '/usr/bin/google-chrome'), args=ARGS)
     pg = b.new_page(viewport={'width': vw, 'height': vh})
     pg.goto(f'http://127.0.0.1:{port}/?test&quality=high&auto=0&mode={mode}{os.environ.get("Q", "")}', wait_until='load')
     pg.wait_for_selector('body[data-ready="1"]', state='attached', timeout=180000)

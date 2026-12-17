@@ -35,7 +35,7 @@ res, errs, diags = {'portals': []}, [], []
 T0 = time.time()
 def log(*a): print(f'[{time.time() - T0:6.1f}s]', *a, flush=True)
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=ARGS)
+    b = p.chromium.launch(executable_path=__import__('os').environ.get('CHROME', '/usr/bin/google-chrome'), args=ARGS)
     pg = b.new_context(viewport={'width': 960, 'height': 540}).new_page()
     pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.on('console', lambda m: (errs if m.type == 'error' else diags).append(m.text[:300]) if (m.type == 'error' or 'GLSL' in m.text or 'WebGL' in m.text) and 'ReadPixels' not in m.text else None)

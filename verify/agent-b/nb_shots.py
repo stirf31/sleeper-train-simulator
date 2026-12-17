@@ -9,7 +9,7 @@ srv = S(('127.0.0.1', 0), h); port = srv.server_address[1]; threading.Thread(tar
 shots = json.loads(sys.argv[4])
 pre = sys.argv[5] if len(sys.argv) > 5 else ''
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'])
+    b = p.chromium.launch(executable_path=__import__('os').environ.get('CHROME', '/usr/bin/google-chrome'), args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'])
     pg = b.new_page(viewport={'width': 1280, 'height': 720})
     errs = []
     pg.on('console', lambda m: errs.append(m.type + ': ' + m.text) if m.type in ('error', 'warning') or 'GLSL' in m.text or '[neon]' in m.text else None)

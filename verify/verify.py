@@ -11,7 +11,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIST = os.path.join(ROOT, os.environ.get('NS_OUT', 'dist'))
-CHROME = '/usr/bin/google-chrome'
+CHROME = __import__('os').environ.get('CHROME', '/usr/bin/google-chrome')   # override with $CHROME
 ARGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist',
         '--enable-webgl', '--disable-gpu-sandbox', '--no-sandbox',
         '--disable-background-networking', '--disable-sync', '--no-first-run', '--disable-component-update']

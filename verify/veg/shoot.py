@@ -8,7 +8,7 @@ class S(socketserver.ThreadingTCPServer): allow_reuse_address = True; daemon_thr
 srv = S(('127.0.0.1', 0), h); threading.Thread(target=srv.serve_forever, daemon=True).start()
 out = sys.argv[1]; os.makedirs(out, exist_ok=True)
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=ARGS)
+    b = p.chromium.launch(executable_path=__import__('os').environ.get('CHROME', '/usr/bin/google-chrome'), args=ARGS)
     for q in (sys.argv[2:] or ['']):
         pg = b.new_page(viewport={'width': 1600, 'height': 800}); logs = []
         pg.on('console', lambda m: logs.append(m.text[:400])); pg.on('pageerror', lambda e: logs.append(str(e)))

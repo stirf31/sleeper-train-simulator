@@ -8,7 +8,7 @@ time.sleep(0.8)
 views = sys.argv[1:] or ['wide']
 try:
     with sync_playwright() as p:
-        b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'])
+        b = p.chromium.launch(executable_path=__import__('os').environ.get('CHROME', '/usr/bin/google-chrome'), args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'])
         for v in views:
             name = v.replace('&', '_').replace('=', '-')
             pg = b.new_page(viewport={'width': 1280, 'height': 720})

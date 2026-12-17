@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 out = sys.argv[1]; os.makedirs(out, exist_ok=True); port = serve()
 shots = [('oak', 0, 26, 7), ('oak', 1, 26, 7), ('spruce00', 3, 22, 7), ('birch10', 0, 16, 5), ('birch00', 2, 16, 5), ('larch00', 0, 18, 6), ('shrub00', 0, 7, 1.2), ('grass', 5, 3.5, 0.4)]
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=ARGS)
+    b = p.chromium.launch(executable_path=__import__('os').environ.get('CHROME', '/usr/bin/google-chrome'), args=ARGS)
     pg = b.new_page(viewport={'width': 1280, 'height': 720})
     pg.goto(f'http://127.0.0.1:{port}/?test&auto=0&mode=tracking&quality=high', wait_until='load')
     pg.wait_for_selector('body[data-ready="1"]', state='attached', timeout=180000)

@@ -1,6 +1,7 @@
+import os as _os; NS_ROOT = _os.environ.get('NS_ROOT') or _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..'))  # repo root (portable)
 """Same views from two builds → before/after sheet. usage: compare.py BEFORE_DIST AFTER_DIST OUT.png"""
 import sys
-sys.path.insert(0, '/home/claude/northern-sleeper/northern-sleeper/verify/glass')
+sys.path.insert(0, f'{NS_ROOT}/verify/glass')
 import shoot
 from playwright.sync_api import sync_playwright
 from PIL import Image, ImageDraw, ImageFont
@@ -16,7 +17,7 @@ def shoot_all(dist, tag):
     shoot.DIST = dist
     out = []
     with sync_playwright() as pw:
-        b = pw.chromium.launch(executable_path='/usr/bin/google-chrome', args=shoot.ARGS)
+        b = pw.chromium.launch(executable_path=__import__('os').environ.get('CHROME', '/usr/bin/google-chrome'), args=shoot.ARGS)
         port = shoot.serve()
         for i, (lab, bio, js, mode, look) in enumerate(VIEWS):
             pg = b.new_page(viewport={'width': 1100, 'height': 620})
@@ -27,7 +28,7 @@ def shoot_all(dist, tag):
             pg.evaluate(f'() => {{ __NS.setClock("night"); __NS.setWeather("light"); {js} __NS.setMode("{mode}"); __NS.step({steps}, 1/60); }}')
             if look: pg.evaluate(f'() => {{ __NS.lookAt({",".join(map(str, look))}); __NS.step(2, 1/60); }}')
             pg.evaluate('() => { __NS.render(); __NS.render(); }')
-            p = f'/home/claude/qa/tk/cmp-{tag}-{i}.png'; pg.screenshot(path=p); out.append(p)
+            p = f'{NS_ROOT}/verify/out/qa/tk/cmp-{tag}-{i}.png'; pg.screenshot(path=p); out.append(p)
             pg.close()
         b.close()
     return out

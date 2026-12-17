@@ -2,3 +2,10 @@
 node_modules/
 dist/
 verify/out/
+__pycache__/
+*.pyc
+.env*
+dist-*/
+verify/**/out/
+.DS_Store
+Thumbs.db

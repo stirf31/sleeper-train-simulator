@@ -5,7 +5,7 @@ class S(socketserver.ThreadingTCPServer): allow_reuse_address = True; daemon_thr
 h = functools.partial(http.server.SimpleHTTPRequestHandler, directory=D); h.log_message = lambda *a: None
 srv = S(('127.0.0.1', 0), h); port = srv.server_address[1]; threading.Thread(target=srv.serve_forever, daemon=True).start()
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
+    b = p.chromium.launch(executable_path=__import__('os').environ.get('CHROME', '/usr/bin/google-chrome'), args=['--no-sandbox'])
     for prof, opts, q in [('desktop', {'viewport': {'width': 1280, 'height': 720}}, ''), ('desktop-stats', {'viewport': {'width': 1280, 'height': 720}}, 'stats&biome=tokyo4500&dur=450,600'),
                           ('mobile', {'viewport': {'width': 390, 'height': 844}, 'is_mobile': True, 'has_touch': True, 'device_scale_factor': 2}, '')]:
         ctx = b.new_context(**opts); pg = ctx.new_page(); errs = []

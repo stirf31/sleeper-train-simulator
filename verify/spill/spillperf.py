@@ -1,11 +1,12 @@
+import os as _os; NS_ROOT = _os.environ.get('NS_ROOT') or _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..'))  # repo root (portable)
 import sys, time
-sys.path.insert(0, '/home/claude/northern-sleeper/northern-sleeper/verify/glass')
+sys.path.insert(0, f'{NS_ROOT}/verify/glass')
 import shoot
 from playwright.sync_api import sync_playwright
 shoot.DIST = sys.argv[1]
 port = shoot.serve()
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=shoot.ARGS)
+    b = p.chromium.launch(executable_path=__import__('os').environ.get('CHROME', '/usr/bin/google-chrome'), args=shoot.ARGS)
     pg = b.new_page(viewport={'width': 640, 'height': 400})
     pg.goto(f'http://127.0.0.1:{port}/?test&quality=high&auto=0&biome=hokkaido&light=dim', wait_until='load')
     pg.wait_for_function('() => window.__NS', timeout=120000)

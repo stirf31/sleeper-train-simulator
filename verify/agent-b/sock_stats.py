@@ -7,7 +7,7 @@ class S(socketserver.ThreadingTCPServer): allow_reuse_address = True; daemon_thr
 srv = S(('127.0.0.1', 0), functools.partial(H, directory=DIST)); port = srv.server_address[1]; threading.Thread(target=srv.serve_forever, daemon=True).start()
 JS = sys.argv[2]
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'])
+    b = p.chromium.launch(executable_path=__import__('os').environ.get('CHROME', '/usr/bin/google-chrome'), args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'])
     pg = b.new_page(viewport={'width': 640, 'height': 360})
     pg.goto(f'http://127.0.0.1:{port}/?test&quality=high')
     pg.wait_for_function('() => document.body.dataset.ready === "1"', timeout=240000)

@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 out = sys.argv[1]; biome = sys.argv[2] if len(sys.argv) > 2 else 'hk'; secs = float(sys.argv[3]) if len(sys.argv) > 3 else 40
 os.makedirs(out, exist_ok=True); port = serve()
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=ARGS)
+    b = p.chromium.launch(executable_path=__import__('os').environ.get('CHROME', '/usr/bin/google-chrome'), args=ARGS)
     pg = b.new_page(viewport={'width': 1280, 'height': 720})
     pg.goto(f'http://127.0.0.1:{port}/?test&quality=high&auto=0&mode=window{os.environ.get("Q", "")}', wait_until='load')
     pg.wait_for_selector('body[data-ready="1"]', state='attached', timeout=180000)

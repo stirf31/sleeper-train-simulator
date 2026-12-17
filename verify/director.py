@@ -11,7 +11,7 @@ out = os.path.join(ROOT, 'verify', 'out', 'director'); os.makedirs(out, exist_ok
 plan = json.loads(sys.argv[1]) if len(sys.argv) > 1 else [["station", -380, 60], ["gorge", -520, 75], ["tunnel", 20, 20]]
 errors = []
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox', '--disable-background-networking'])
+    b = p.chromium.launch(executable_path=__import__('os').environ.get('CHROME', '/usr/bin/google-chrome'), args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox', '--disable-background-networking'])
     pg = b.new_page(viewport={'width': 960, 'height': 540})
     pg.on('pageerror', lambda e: errors.append(str(e)))
     pg.goto(f'http://127.0.0.1:{port}/?test&quality=high')

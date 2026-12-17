@@ -138,7 +138,7 @@ def frac_black(a, m, thr=14):
 
 results = {'dist': DIST, 'quality': QUALITY, 'frames': N, 'cases': []}
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox', '--disable-background-networking'])
+    b = p.chromium.launch(executable_path=__import__('os').environ.get('CHROME', '/usr/bin/google-chrome'), args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox', '--disable-background-networking'])
     pg = b.new_page(viewport={'width': W, 'height': H})
     errors = []
     pg.on('console', lambda m: errors.append(m.text) if m.type in ('error', 'warning') and 'ReadPixels' not in m.text else None)

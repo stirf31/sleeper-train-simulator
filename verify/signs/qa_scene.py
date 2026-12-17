@@ -148,7 +148,7 @@ RIDE = r"""() => {
 
 res = {'quality': QUALITY}
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'])
+    b = p.chromium.launch(executable_path=__import__('os').environ.get('CHROME', '/usr/bin/google-chrome'), args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'])
     pg = b.new_page(viewport={'width': 640, 'height': 360})
     errs = []
     pg.on('console', lambda m: errs.append(m.text[:300]) if m.type in ('error', 'warning') and 'ReadPixels' not in m.text else None)

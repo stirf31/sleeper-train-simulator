@@ -13,7 +13,7 @@ out = os.path.join(ROOT, 'verify', 'out', 'ui'); os.makedirs(out, exist_ok=True)
 ok = True
 report = {}
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox', '--disable-background-networking'])
+    b = p.chromium.launch(executable_path=__import__('os').environ.get('CHROME', '/usr/bin/google-chrome'), args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox', '--disable-background-networking'])
     for prof, opts, q in [
         ('desktop', {'viewport': {'width': 1100, 'height': 640}}, 'quality=medium'),
         ('mobile', {'viewport': {'width': 390, 'height': 844}, 'device_scale_factor': 1, 'is_mobile': True, 'has_touch': True,

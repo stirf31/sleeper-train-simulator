@@ -1,11 +1,12 @@
+import os as _os; NS_ROOT = _os.environ.get('NS_ROOT') or _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..'))  # repo root (portable)
 """Baseline per camera view: draw calls, triangles, texture memory, near-window objects. usage: baseline.py TAG [DIST]"""
 import sys, json
-sys.path.insert(0, '/home/claude/northern-sleeper/northern-sleeper/verify/glass')
+sys.path.insert(0, f'{NS_ROOT}/verify/glass')
 import shoot
 from playwright.sync_api import sync_playwright
 tag = sys.argv[1]
 if len(sys.argv) > 2: shoot.DIST = sys.argv[2]
-OUT = '/home/claude/qa/tk'
+OUT = f'{NS_ROOT}/verify/out/qa/tk'
 VIEWS = ['seated', 'window', 'bed', 'tracking', 'wide', 'orbit']
 TEXMEM = '''() => { const seen = new Set(); let bytes = 0, n = 0;
   __NS.scene.traverse(o => { const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
@@ -18,7 +19,7 @@ TEXMEM = '''() => { const seen = new Set(); let bytes = 0, n = 0;
   return { textures: n, mb: +(bytes / 1048576).toFixed(1) }; }'''
 NEAR = '''() => { const cam = __NS.camera.camera ?? __NS.camera; const p = new THREE_V(); return null; }'''
 with sync_playwright() as pw:
-    b = pw.chromium.launch(executable_path='/usr/bin/google-chrome', args=shoot.ARGS)
+    b = pw.chromium.launch(executable_path=__import__('os').environ.get('CHROME', '/usr/bin/google-chrome'), args=shoot.ARGS)
     port = shoot.serve()
     res = {}
     for q in ['quality=high', 'quality=low']:

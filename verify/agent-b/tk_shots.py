@@ -12,7 +12,7 @@ shots = json.loads(sys.argv[4]) if len(sys.argv) > 4 else [
   ['horizon', 'orbit', [0, 8, 30, 400, 300, -1500]],
   ['window', 'window', None], ['seated', 'seated', None], ['tracking', 'tracking', None]]
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'])
+    b = p.chromium.launch(executable_path=__import__('os').environ.get('CHROME', '/usr/bin/google-chrome'), args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'])
     pg = b.new_page(viewport={'width': 1280, 'height': 720})
     errs = []; pg.on('console', lambda m: errs.append(m.text) if m.type in ('error',) or 'GLSL' in m.text else None); pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.goto(f'http://127.0.0.1:{port}/?test&{Q}')
