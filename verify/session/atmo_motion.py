@@ -13,6 +13,8 @@ RUNS = [('caldera-approach', 'hokkaido', 'predawn', 'clear', 'window', 'caldera'
         ('foothills', 'hokkaido', 'predawn', 'clear', 'window', 'foothills', 0, 90, 6),
         ('portal-hk', 'hokkaido', 'predawn', 'clear', 'seated', 'portal', -500, 110, 10),
         ('tokyo', 'tokyo4500', 'night', 'steady', 'window', None, 0, 90, 3),
+        ('desert-berg-rear', 'desert', 'night', 'clear', 'rear', 'at', 10000, 120, 10),
+        ('desert-berg-window', 'desert', 'night', 'clear', 'window', 'at', 9800, 120, 10),
         ('tokyo-rear-long', 'tokyo4500', 'night', 'light', 'rear', 'canyon', 0, 120, 8)]
 ONLY = set(os.environ.get('ONLY', '').split(',')) - {''}
 def serve():
@@ -31,7 +33,9 @@ with sync_playwright() as pw:
         pg.goto(f'http://127.0.0.1:{port}/?test&quality=high&auto=0&seed=1729&biome={biome}&{EXTRA}', wait_until='load', timeout=180000)
         pg.wait_for_selector('body[data-ready="1"]', state='attached', timeout=240000)
         pg.evaluate(f'() => {{ __NS.setStops(false); __NS.setWeather("{weather}"); __NS.setClock("{clock}"); __NS.setLighting("dim"); }}')
-        if kind:
+        if kind == 'at':
+            pg.evaluate(f'() => {{ __NS.step(30, 1/60); __NS.desertGo({off}); }}')
+        elif kind:
             r = pg.evaluate(f'() => __NS.jumpTo("{kind}", {off})')
             if r == -1:   # the portal is planned only near the chapter deadline: spend the chapter, then jump
                 pg.evaluate('() => { __NS.journey.advance(285); __NS.step(120, 1/60); }')

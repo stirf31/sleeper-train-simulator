@@ -7,7 +7,7 @@ function pcg(v: number): number {
   return ((word >>> 22) ^ word) >>> 0;
 }
 
-function hash(ix: number, iz: number, seed: number): number {
+export function hash(ix: number, iz: number, seed: number): number {
   return pcg(((ix >>> 0) + pcg(((iz >>> 0) + pcg(seed)) >>> 0)) >>> 0) / 4294967295;
 }
 

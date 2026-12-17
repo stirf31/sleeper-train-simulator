@@ -138,6 +138,9 @@ See ARCHITECTURE.md for the full picture. Essentials:
   dawn glow), hemisphere + moon lights, sky env map for exterior lacquer and rails.
 - `shaders/aerial.ts`: one function for night sky and aerial perspective (Bruneton-style, simplified), replaces
   three's fog chunks. Fog density from weather (`weather.ts`), 100 % at 0.85 × chunk radius.
+- Desert geology (Dec 2026, `worlds/desert/geology.ts`): inselbergs (granite domes, sandstone buttes) in the
+  ground height, CPU/GPU lockstep (`tests/desert/lockstep.py`); gravel plains on flats and round each foot; rock and
+  gravel use the sand shader's Journey terms with their own albedo / grain normal.
 - Tokyo facade realism (Dec 2026, `worlds/tokyo4500/tkdetail.ts`): per-building age → streaks, rust, repairs,
   fading; per-building variety (tone, podium, window proportions, occupancy); more room types and sill plants;
   billboards / screens light facing facades (U.uBoardPos/Col/Ext, NeonLights.uploadBoards). `?tkfx=` toggles.

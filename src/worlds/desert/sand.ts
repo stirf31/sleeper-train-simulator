@@ -19,6 +19,10 @@ import { DUNES_GLSL } from './dunes';
  *    favouring grazing views; each density only lives while its cells span ≥ ~1.5 px — no snow-crystal sparkle
  *  - rim + crest scattering: velvet edge at grazing views, brinks glow when the moon is behind them
  *  - leeward slopes and troughs fall to a deep, matte, faintly velvet dark; lit crests stay warm ochre / moon-silver
+ *  - geology (Dec 2026, geology.ts): inselberg rock (granite domes with desert-varnish streaks, sandstone buttes with
+ *    strata) and gravel plains (reg: varnished pebbles over sand, on flats stretches and the aprons round each foot).
+ *    Same Journey terms — their own albedo and grain normal (nlerp toward a noise direction), the same contrast
+ *    diffuse / rim / glitter — with ripples and the ocean sheen switched off on them.
  */
 export const SNAP = 48;
 const BANDS = [3, 12, 48];
@@ -111,6 +115,7 @@ export function makeSandMaterial(tier: QualityTier): THREE.MeshStandardMaterial 
         varying vec3 nsWorldPos;
         varying vec2 nsXU;
         varying vec2 nsCT;
+        varying vec3 nsRA;
         float nsH;
         ${common}
         ${BEND_GLSL}`)
@@ -121,6 +126,7 @@ export function makeSandMaterial(tier: QualityTier): THREE.MeshStandardMaterial 
         float nsCr, nsTr;
         nsH = ns_dGround(position.x, nsU, nsCr, nsTr);
         nsCT = vec2(nsCr, nsTr);
+        nsRA = vec3(nsRockW, nsApronW, nsButte);
         float nsHx = ns_dGround(position.x + nsE, nsU);
         float nsHz = ns_dGround(position.x, nsU - nsE);
         vec3 objectNormal = normalize(vec3(-(nsHx - nsH) / nsE, 1.0, -(nsHz - nsH) / nsE));`)
@@ -134,9 +140,10 @@ export function makeSandMaterial(tier: QualityTier): THREE.MeshStandardMaterial 
         varying vec3 nsWorldPos;
         varying vec2 nsXU;
         varying vec2 nsCT;
+        varying vec3 nsRA;
         uniform float uTime, uPxAngle, uSkyScale;
         uniform vec3 uMoonColor, uMoonDir;
-        float nsFw, nsFwA, nsCrest, nsTrough, nsSteep, nsLee;
+        float nsFw, nsFwA, nsCrest, nsTrough, nsSteep, nsLee, nsRock, nsGravel;
         vec3 nsAlbedo, nsNw;
         ${common}
         ${SPILL_GLSL}
@@ -185,6 +192,34 @@ export function makeSandMaterial(tier: QualityTier): THREE.MeshStandardMaterial 
           sand = mix(sand, vec3(0.62, 0.42, 0.24), nsCrest * 0.6);
           sand = mix(sand, vec3(0.40, 0.25, 0.15), nsTrough * smoothstep(20.0, 60.0, abs(nsXU.x)) * 0.5);
           nsAlbedo = sand * (0.94 + 0.12 * ns_vnoise(nsXU * 0.9, 342u));
+          // ---- geology: rock where an inselberg stands above the sand; gravel plain on flats and round each foot
+          nsRock = nsRA.x;
+          float flats = smoothstep(0.95, 0.65, ns_dzoneAmp(nsXU.y));
+          float gpatch = smoothstep(0.35, 0.65, ns_fbm(nsXU * 0.004, 391u, 3));
+          nsGravel = clamp(max(flats * nsTrough * gpatch, nsRA.y * (0.55 + 0.45 * gpatch)), 0.0, 1.0) * (1.0 - nsRock)
+                   * smoothstep(9.0, 16.0, abs(nsXU.x));
+          if (nsGravel > 0.001) {                                  // varnished pebbles over sand; far: their mean
+            vec2 gq = nsXU / 0.07;
+            ivec2 gc = ivec2(floor(gq));
+            float ph = ns_hash(gc, 393u);
+            vec2 go = vec2(ns_hash(gc, 394u), ns_hash(gc, 395u)) * 0.5 + 0.25;
+            float peb = step(0.35, ph) * (1.0 - smoothstep(0.28, 0.42, length(fract(gq) - go)));
+            vec3 varn = mix(vec3(0.15, 0.1, 0.07), vec3(0.34, 0.25, 0.17), ns_hash(gc, 396u));
+            float near = 1.0 - smoothstep(0.03, 0.08, nsFw);
+            vec3 reg = mix(mix(nsAlbedo, vec3(0.24, 0.16, 0.11), 0.6), mix(nsAlbedo * 0.95, varn, peb), near);
+            nsAlbedo = mix(nsAlbedo, reg, nsGravel);
+          }
+          if (nsRock > 0.001) {
+            float y = nsWorldPos.y;
+            vec3 granite = vec3(0.44, 0.31, 0.22) * (0.85 + 0.3 * ns_fbm(nsXU * 0.05, 397u, 3));
+            // desert varnish: dark manganese streaks running down the faces
+            float streak = smoothstep(0.55, 0.85, ns_vnoise(vec2(dot(nsXU, vec2(0.71, 0.71)) * 0.35, y * 0.015), 398u));
+            granite = mix(granite, granite * vec3(0.45, 0.4, 0.38), streak * 0.6);
+            vec3 sandstone = mix(vec3(0.47, 0.27, 0.14), vec3(0.36, 0.2, 0.11), ns_vnoise(vec2(y * 0.45, 0.5), 399u));
+            sandstone *= 0.85 + 0.25 * ns_vnoise(nsXU * 0.08, 400u);
+            vec3 rock = mix(granite, sandstone, nsRA.z);
+            nsAlbedo = mix(nsAlbedo, rock, nsRock);
+          }
           diffuseColor.rgb = nsAlbedo;
         }`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
@@ -198,15 +233,18 @@ export function makeSandMaterial(tier: QualityTier): THREE.MeshStandardMaterial 
               float e = max(0.2, nsFw * 1.5);
               float c0, t0;
               float h0 = ns_dGround(nsXU.x, nsXU.y, c0, t0);
+              float r0 = nsRockW;
               float hx = ns_dGround(nsXU.x + e, nsXU.y), hz = ns_dGround(nsXU.x, nsXU.y - e);
               vec3 Np = normalize(vec3(-(hx - h0) / e, 1.0, -(hz - h0) / e));
               float w = 1.0 - smoothstep(1.2, 2.5, nsFw);
               Nw = normalize(mix(Nw, Np, w));
               nsCrest = mix(nsCrest, c0, w); nsTrough = mix(nsTrough, t0, w);
+              nsRock = mix(nsRock, r0, w);
             }
           #endif
           nsSteep = 1.0 - smoothstep(0.86, 0.95, Nw.y);           // slip faces (~30°): smooth avalanche sand
-          float rip = (1.0 - nsSteep) * (1.0 - smoothstep(0.35, 0.8, nsCrest)) * smoothstep(5.0, 9.0, abs(nsXU.x));
+          float rip = (1.0 - nsSteep) * (1.0 - smoothstep(0.35, 0.8, nsCrest)) * smoothstep(5.0, 9.0, abs(nsXU.x))
+                    * (1.0 - nsRock) * (1.0 - nsGravel);
           vec2 gr = ns_ripple(nsXU, 0.42, 0.045, 351u) * mix(0.7, 1.0, nsTrough)
                   + ns_ripple(nsXU + 13.0, 1.9, 0.007, 361u) * (1.0 - 0.5 * nsTrough);
           // fine grain: a little noisy facet tilt close to the lens
@@ -220,11 +258,26 @@ export function makeSandMaterial(tier: QualityTier): THREE.MeshStandardMaterial 
           nsLee = 1.0 - smoothstep(-0.08, 0.32, dot(Nw, uMoonDir));
           vec3 bw = vec3(-gr.x, 0.0, gr.y) * rip;                  // u runs along −z
           Nw = normalize(Nw + bw);
+          if (nsRock > 0.001) {                                    // rock: cracked, knobbly relief at 3 m and 0.6 m
+            vec2 rq = nsXU / 3.0, rq2 = nsXU / 0.6;
+            float k1 = 1.0 - smoothstep(0.3, 1.2, nsFw), k2 = 1.0 - smoothstep(0.06, 0.25, nsFw);
+            vec3 S = vec3(ns_vnoise(rq, 401u) - 0.5, 0.0, ns_vnoise(rq + 7.0, 401u) - 0.5) * k1
+                   + vec3(ns_vnoise(rq2, 402u) - 0.5, 0.0, ns_vnoise(rq2 + 7.0, 402u) - 0.5) * 0.6 * k2;
+            Nw = normalize(mix(Nw, normalize(Nw + S * 1.4), nsRock));
+          }
+          if (nsGravel > 0.001) {                                  // pebbles: domed tops, close to the lens only
+            vec2 gq = nsXU / 0.07;
+            ivec2 gc = ivec2(floor(gq));
+            vec2 go = vec2(ns_hash(gc, 394u), ns_hash(gc, 395u)) * 0.5 + 0.25;
+            vec2 dd = fract(gq) - go;
+            float pk = step(0.35, ns_hash(gc, 393u)) * (1.0 - smoothstep(0.28, 0.42, length(dd))) * (1.0 - smoothstep(0.02, 0.06, nsFw));
+            Nw = normalize(Nw + vec3(dd.x, 0.0, -dd.y) * 2.2 * pk * nsGravel);
+          }
           nsNw = Nw;
           normal = normalize((viewMatrix * vec4(Nw, 0.0)).xyz);
           diffuseColor.rgb *= mix(vec3(1.0), vec3(0.62, 0.62, 0.72), nsLee * 0.85) * (1.0 - 0.2 * nsTrough);
           // detail filtered away by the footprint returns as roughness
-          roughnessFactor = mix(0.93, 1.0, smoothstep(0.05, 0.5, nsFw));
+          roughnessFactor = mix(mix(0.93, 1.0, smoothstep(0.05, 0.5, nsFw)), 0.96, max(nsRock, nsGravel));
         }`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         {
@@ -246,11 +299,13 @@ export function makeSandMaterial(tier: QualityTier): THREE.MeshStandardMaterial 
           vec3 H = normalize(L + V);
           float graz = pow(1.0 - nv, 3.0);
           float ocean = pow(max(dot(Nw, H), 0.0), 12.0) * graz * max(nl, 0.0);
-          totalEmissiveRadiance += moonRad * nsAlbedo * ocean * 0.25;       // dry, warm, diffuse — no wet patch
+          totalEmissiveRadiance += moonRad * nsAlbedo * ocean * 0.25 * (1.0 - nsRock) * (1.0 - 0.8 * nsGravel);   // dry, warm, diffuse — no wet patch
           // rim + crest scattering: a velvet edge on silhouettes; brinks backlit by the moon glow
           float back = max(0.0, dot(-V, L));
           float rim = pow(1.0 - nv, 4.0) * (0.25 + 0.75 * back) * (1.0 - 0.6 * nsLee);
-          totalEmissiveRadiance += moonRad * nsAlbedo * (rim * 0.35 + nsCrest * back * back * 0.5);
+          totalEmissiveRadiance += moonRad * nsAlbedo * (rim * 0.35 * (1.0 - 0.5 * nsRock) + nsCrest * back * back * 0.5);
+          // rock faces turned from the moon still catch the moonlit sand around their feet (ground bounce)
+          totalEmissiveRadiance += moonRad * vec3(0.5, 0.32, 0.18) * nsAlbedo * max(L.y, 0.0) * (0.55 - 0.45 * Nw.y) * 0.55 * nsRock;
           // cool skylight pooling in the lee and the troughs
           totalEmissiveRadiance += vec3(0.005, 0.005, 0.011) * (0.4 + 0.6 * nsLee) * uSkyScale;     // a faint velvet floor in the lee
           // warm light from our windows and from halt lamps
@@ -265,6 +320,7 @@ export function makeSandMaterial(tier: QualityTier): THREE.MeshStandardMaterial 
             float g = 0.0;
             if (w120 > 0.0) g += ns_grainFacets(nsXU, 120.0, Nw, V, L, 471u) * w120;
             if (w45 > 0.0) g += ns_grainFacets(nsXU, 45.0, Nw, V, L, 481u) * w45;
+            if (nsGravel > 0.0) g += ns_grainFacets(nsXU, 14.0, Nw, V, L, 491u) * nsGravel * (1.0 - smoothstep(0.02, 0.05, nsFw));   // varnish glints
             vec3 gl = moonRad * g * max(nl, 0.0) * 1.4;
             for (int i = 0; i < 3; i++) {
               vec3 Lp = uPool[i].xyz - nsWorldPos;
@@ -277,6 +333,6 @@ export function makeSandMaterial(tier: QualityTier): THREE.MeshStandardMaterial 
       .replace('#include <dithering_fragment>', `#include <dithering_fragment>
         gl_FragColor.rgb = min(gl_FragColor.rgb, vec3(800.0));`);
   };
-  mat.customProgramCacheKey = () => 'ns-sand-v1-' + tier;
+  mat.customProgramCacheKey = () => 'ns-sand-v2-' + tier;
   return mat;
 }

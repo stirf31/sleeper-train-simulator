@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { vnoise, fbm } from '../../core/terrain';
+import { GEOLOGY_GLSL, bergHeight } from './geology';
 
 /**
  * Desert Sand Sea — the dune height field, GPU (GLSL) and CPU (TS) in lockstep (same PCG-hashed value noise as
@@ -22,6 +23,7 @@ export const NS_DWIND = new THREE.Vector2(0.4, 0.92).normalize();
 export const DUNES_GLSL = /* glsl */ `
 uniform vec4 uDzone[4];
 const vec2 NS_DW = vec2(${NS_DWIND.x.toFixed(5)}, ${NS_DWIND.y.toFixed(5)});
+${GEOLOGY_GLSL}
 float ns_dzoneAmp(float u) {
   float a = 1.0;
   for (int i = 0; i < 4; i++) {
@@ -66,7 +68,15 @@ float ns_duneH(float x, float u, out float crest, out float trough) {
   float body = (h1 + h2 * (1.0 - 0.6 * cr1)) * grow * amp * (0.55 + 0.6 * ns_vnoise(p * 0.0012, 305u));
   crest = cr1 * near * amp;
   trough = (1.0 - smoothstep(0.6, 3.5, body)) ;
-  return ${CORRIDOR_Y.toFixed(2)} + near * (body + swell * amp) + horizon * (0.5 + 0.5 * amp);
+  float sandH = ${CORRIDOR_Y.toFixed(2)} + near * (body + swell * amp) + horizon * (0.5 + 0.5 * amp);
+  // inselbergs: rock rises from the plain; sand banks against the foot (max), the rock mask is where it shows
+  float ap, bu;
+  float rockH = ${CORRIDOR_Y.toFixed(2)} + ns_bergs(x, u, amp, ap, bu);
+  nsRockW = smoothstep(sandH + 0.3, sandH + 2.5, rockH);
+  nsApronW = ap * (1.0 - nsRockW);
+  nsButte = bu;
+  crest *= 1.0 - nsRockW; trough *= 1.0 - nsRockW;
+  return max(sandH, rockH);
 }
 float ns_duneH(float x, float u) { float c, t; return ns_duneH(x, u, c, t); }
 `;
@@ -117,6 +127,9 @@ export function duneHeight(x: number, u: number, zones: readonly DuneZone[], res
   let draa = 1 - Math.abs(2 * r - 1); draa *= draa;
   const horizon = draa * 120 * smooth(900, 2400, ax);
   const body = (h1 + h2 * (1 - 0.6 * cr1)) * grow * amp * (0.55 + 0.6 * vnoise(x * 0.0012, u * 0.0012, 305));
-  if (res) { res.crest = cr1 * near * amp; res.trough = 1 - smooth(0.6, 3.5, body); }
-  return CORRIDOR_Y + near * (body + swell * amp) + horizon * (0.5 + 0.5 * amp);
+  const sandH = CORRIDOR_Y + near * (body + swell * amp) + horizon * (0.5 + 0.5 * amp);
+  const rockH = CORRIDOR_Y + bergHeight(x, u, amp, W.x, W.y);
+  const rw = smooth(sandH + 0.3, sandH + 2.5, rockH);
+  if (res) { res.crest = cr1 * near * amp * (1 - rw); res.trough = (1 - smooth(0.6, 3.5, body)) * (1 - rw); }
+  return Math.max(sandH, rockH);
 }

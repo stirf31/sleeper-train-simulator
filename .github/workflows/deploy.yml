@@ -46,6 +46,9 @@ jobs:
           pip install playwright
           CHROME="$(command -v google-chrome || command -v google-chrome-stable)" python3 verify/verify.py
 
+      - name: Desert CPU/GPU lockstep (dunes + inselbergs)
+        run: CHROME="$(command -v google-chrome || command -v google-chrome-stable)" python3 tests/desert/lockstep.py
+
       - name: Keep QA screenshots
         if: always()
         uses: actions/upload-artifact@v7

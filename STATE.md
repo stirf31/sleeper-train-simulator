@@ -391,6 +391,21 @@
 - Debug: `?lightdebug` overlay (slot, weight, lum, selected/live, id, position, radius, colour); `__NS.beamDebug()`.
 - Checked: same ledger weights after 3 s at 30 / 60 / 120 Hz steps; interior brightness unchanged on the bed view.
 
+## Desert geology round (Dec 2026) — worlds/desert/geology.ts, dunes.ts, sand.ts
+- Inselbergs (ns_bergs / bergHeight, lockstep): one candidate per 1400 m cell and side (55 %), centre
+  x = ±(150 + 1.9·R·el + 1300·h^1.5), R 120–420 m, elongation 1–1.8 along NS_DW, H 70–230 m × (0.7 in the deep
+  erg → 1 on flats). Granite dome H·(1 − rr^2.2)^0.8 + joints; sandstone butte = terraced (9 m steps) flat top.
+  Pediment skirt + `apron` 0..1 to rr 1.6. Ground = max(sand, rock); nsRockW = rock above sand, nsApronW, nsButte
+  (globals set by ns_duneH; captured right after the main ns_dGround call).
+- Shading (sand.ts, Journey terms kept): granite (0.44, 0.31, 0.22) with varnish streaks, sandstone strata by height;
+  rock grain normal = nlerp toward a 3 m + 0.6 m noise direction; pebbles (7 cm cells, 65 % filled, varnish albedo,
+  domed normals, 14/m glints) within ~8 cm footprint, their mean beyond; ripples and ocean sheen off on both;
+  ground bounce from moonlit sand onto shaded rock.
+- Desert haze ×0.7 (`?dshaze=`), haze height scale 150 m (`?dsH=`).
+- Measured: CPU/GPU max error 3.5 cm over 4000 points (241 on rock, up to 212 m); no rock within 245 m of the line
+  over 62 km; draw calls / triangles unchanged; driving past an inselberg: frame-to-frame steps identical to the
+  previous build (1.65 / 0.91 max); verify.py PASS.
+
 ## Tokyo realism round — facades (Dec 2026) — worlds/tokyo4500/tkdetail.ts, spliced into surface.ts
 - Age = per-building hash by era (Shōwa .65–1, Heisei .3–.75, future .05–.25, present-day .15–.9) × uTkFx.x.
   Drip below sills: exp(−dS/(0.8–3.2 m)) × (fine vertical lines + sill-end corners); roofline streaks (scaled

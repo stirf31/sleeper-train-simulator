@@ -3,6 +3,8 @@ import * as THREE from 'three';
 import { createWorldState, isInteriorMode, type CameraMode, type WorldState } from './types/world';
 import { EventBus } from './core/EventBus';
 import { U } from './core/uniforms';
+import { DU } from './worlds/desert/sand';
+import { BERG_CELL, bergList } from './worlds/desert/geology';
 import { TRAIN } from './core/constants';
 import { PerformanceSystem } from './systems/performance';
 import { LightingSystem } from './systems/lighting';
@@ -300,6 +302,16 @@ const api = {
     const d = state.train.trackDistance;
     return { ...calderaState, d, prof: [0, 10, 30, 60, 100, 150, 300, 800, 1500, 1900, 2300].map((x) => [x, Math.round(terrainHeightFn(x, d))]),
       left: [-10, -50, -150, -400].map((x) => [x, Math.round(terrainHeightFn(x, d))]) };
+  },
+  /** Debug: the train's desert-local position and the inselbergs within ±3 cells. */
+  desertInfo() {
+    const u = DU.uDTrain.value, c = Math.floor(u / BERG_CELL);
+    return { u: Math.round(u), bergs: bergList(c - 3, c + 3, 0, 0) };
+  },
+  /** Test: move the train to desert-local position u (same visit, so the dunes keep their origin). */
+  desertGo(u: number) {
+    state.train.trackDistance += u - DU.uDTrain.value;
+    return state.train.trackDistance;
   },
   /** Debug: the billboard / screen lights uploaded for Tokyo facades (pos + reach, colour, normal + extents). */
   boards() {

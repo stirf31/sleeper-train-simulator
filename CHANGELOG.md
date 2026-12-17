@@ -8,6 +8,16 @@ summary; where the two disagree, the code and `STATE.md` win.
 
 ## [Unreleased]
 
+### Added — Desert geology round (`worlds/desert/geology.ts`), 0 extra draw calls
+- Inselbergs: granite domes and terraced sandstone buttes, 70–230 m tall, elongated along the wind, never closer
+  than 245 m to the line; part of the ground height (GPU and CPU in lockstep), so sand banks against their feet.
+- Gravel plains (reg): varnished pebbles over sand on flats stretches and on the aprons round each inselberg.
+- Shaded with the same Journey-style terms as the sand (contrast diffuse, grain normal, rim, glitter); ripples and
+  the ocean sheen are off on rock and gravel; shaded rock catches light bounced from the moonlit sand.
+- Thinner desert haze (×0.7) with a 150 m height scale, so tall forms rise out of it and distant ranges separate.
+- `tests/desert/lockstep.py` (GPU vs CPU ground, also run by the GitHub check), `verify/session/desert.py`,
+  `__NS.desertInfo()` / `__NS.desertGo(u)`.
+
 ### Added — Tokyo realism round (facades), 0 extra draw calls (`worlds/tokyo4500/tkdetail.ts`)
 - Weathering from a per-building age (Shōwa oldest): dirt streaks under sills and from the roofline, rust runs under
   some windows, repaired tile patches, sun-faded paint, a darker splash zone at street level. At night the dirt also

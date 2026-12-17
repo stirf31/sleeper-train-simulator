@@ -23,7 +23,9 @@ render loop and use the `window.__NS` hooks from the browser console.
 8. **Window drops refract only the on-screen frame**: at very narrow fields of view the deviated rays clamp to the
    screen edge. Repro: `verify/glass/macro.py`.
 
-9b. **Desert ranges barely separate more** with the new atmosphere: the relief is only tens of metres, so the
+9a. **Inselberg bases facet slightly** at 0.5–1 km: the dome's steep base is steeper than the 12 m terrain
+    columns there. Repro: `verify/session/desert.py` shot `window-berg-dome`.
+9b. **(Fixed Dec 2026)** ~~Desert ranges barely separate more~~ with the new atmosphere: the relief is only tens of metres, so the
     height-weighted haze has almost no effect there. More separation would need a low dust haze, which the owner
     ruled out (desert air stays clean). Repro: `verify/session/atmo.py` shots `ds-*` with and without `atmo=off`.
 9c. **Mist heights use world y after the track bend**: on long grades the mist ceiling drifts a few metres at

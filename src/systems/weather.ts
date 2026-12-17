@@ -258,6 +258,8 @@ const ATMO = {
   hazeH: Number(ATMO_Q.get('hazeH') ?? 250),
   tone: Number(ATMO_Q.get('tone') ?? 0.9),
   neon: Number(ATMO_Q.get('neon') ?? 0.006),
+  dsHaze: Number(ATMO_Q.get('dshaze') ?? 0.7),
+  dsH: Number(ATMO_Q.get('dsH') ?? 150),
 };
 /** Radiation-fog build-up over the clock (phase, amount). */
 const MIST_CLOCK: [number, number][] = [[0, 0], [0.16, 0.45], [0.56, 1], [0.74, 1], [0.88, 0.25], [1, 0]];
@@ -378,7 +380,7 @@ export class WeatherSystem implements WorldSystem {
     // over the city the band is lifted by the heat island: a thin snow haze (not a white-out) so the megastructures
     // still read at 1–2.5 km (exp² 0.00080–0.00095; 100 % at 0.85 R regardless)
     const tkFog = (0.00056 + 0.00038 * snowTk) * (0.75 + 0.25 * W.fog);
-    const dsFog = 0.00058 + 0.00028 * gust;                    // dry haze: dunes read 2–3 km out
+    const dsFog = (0.00058 + 0.00028 * gust) * ATMO.dsHaze;    // dry haze: dunes read 2–3 km out
     a.fogDensity = ((snowFog + (tkFog - snowFog) * bz) * (1 - dz) + dsFog * dz) * (1 + a.enclosure * 1.5);
     this.updateAtmosphere(s, bz, dz);
     // rain is gone for good: the snow model owns Tokyo too; streets are slushy-wet under the neon (melt from waste heat)
@@ -435,7 +437,7 @@ export class WeatherSystem implements WorldSystem {
     if (!ATMO.on) { U.uHaze.value.w = 0; U.uMist.value.x = 0; U.uMistTone.value.y = 0; return; }
     const a = s.atmosphere, W = a.weather, hk = 1 - bz;
     const bore = 1 - clamp(a.tunnelFactor, 0, 1);
-    U.uHaze.value.set((ATMO.hazeH * hk + 260 * bz) * (1 - dz) + 300 * dz, 0, 0.3, 1);
+    U.uHaze.value.set((ATMO.hazeH * hk + 260 * bz) * (1 - dz) + ATMO.dsH * dz, 0, 0.3, 1);
     // radiation fog: time of night (dusk 0 → night .16 → pre-dawn .56 → dawn .74 → morning .88) × clear and calm
     const tf = piecewise(a.clock, MIST_CLOCK);
     const wf = (1 - smoothstep(0.3, 0.9, W.snow)) * (1 - smoothstep(0.7, 1.25, W.wind));
