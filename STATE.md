@@ -391,6 +391,18 @@
 - Debug: `?lightdebug` overlay (slot, weight, lum, selected/live, id, position, radius, colour); `__NS.beamDebug()`.
 - Checked: same ledger weights after 3 s at 30 / 60 / 120 Hz steps; interior brightness unchanged on the bed view.
 
+## Desert crossing dunes redesign (Dec 2026) — dunes.ts ns_crossRidges / crossRidges (lockstep)
+- Cause of the "lines from far": the crossing generation ns_ridges(λ 46, k 0.3) had a warp of only ~17 m over
+  hundreds of metres → near-straight sharp brinks every 46 m. Ruled out on the way: vertex-normal facets (per-pixel
+  normals change nothing at that height), value-noise C1 creases (quintic noise changes nothing), shadows (none),
+  window spill (lights off identical), vertex-interpolated tone masks (per-pixel identical).
+- New: λ 46 + slow phase stretch 4·(vnoise(p·0.0015) − 0.5) (spacing ~30–75 m), extra 45 m meander (0.3 λ),
+  segments 85 m along the crest (warped), crescent horns −0.35·(2s − 1)² in phase, window sin²(πs) (C1: a plain
+  sin left creases along the wind), per-segment height hash, ~20 % of segments empty.
+- Never divide the absolute along-wind coordinate by a varying wavelength: tried first, it compressed ridges into
+  cliffs (17 % of the sand steeper than 37°).
+- Checks: lockstep max error 3.9 cm; no height jump > 6.7 cm per 5 cm on sand; slope percentiles equal to before.
+
 ## Desert geology round (Dec 2026) — worlds/desert/geology.ts, dunes.ts, sand.ts
 - Inselbergs (ns_bergs / bergHeight, lockstep): one candidate per 1400 m cell and side (55 %), centre
   x = ±(150 + 1.9·R·el + 1300·h^1.5), R 120–420 m, elongation 1–1.8 along NS_DW, H 70–230 m × (0.7 in the deep

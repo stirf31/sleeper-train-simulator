@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { vnoise, fbm } from '../../core/terrain';
+import { vnoise, fbm, hash } from '../../core/terrain';
 import { GEOLOGY_GLSL, bergHeight } from './geology';
 
 /**
@@ -50,6 +50,24 @@ float ns_ridges(vec2 p, vec2 W, float lam, float k, float aMin, float aMax, uint
   crest = pr * smoothstep(0.55, 1.0, pr);
   return pr * mix(aMin, aMax, hv * hv * (3.0 - 2.0 * hv));
 }
+// the smaller crossing generation (superimposed dunes riding the big ones): crests meander (~45 m), spacing varies
+// 30–75 m, and each crest is broken into crescent segments (horns trail downwind) whose height fades in and out —
+// no long ruled lines from afar. Continuous everywhere: segment ends have zero height, row changes sit in troughs.
+float ns_crossRidges(vec2 p, vec2 W, uint seed) {
+  vec2 C = vec2(-W.y, W.x);
+  float lam = 46.0;
+  float a = dot(p, W), c = dot(p, C);
+  a += (ns_vnoise(p * 0.0032, seed) - 0.5) * 3.4 * lam * 0.33 + (ns_vnoise(p * 0.0105, seed + 1u) - 0.5) * lam * 0.26
+     + (ns_vnoise(p * 0.022, seed + 6u) - 0.5) * lam * 0.3;
+  float sc = c / 85.0 + 1.5 * ns_vnoise(p * 0.004, seed + 7u);
+  float s = fract(sc), sid = floor(sc);
+  // spacing 30–75 m: a slow phase stretch (never divide the absolute coordinate by a varying wavelength)
+  float ph = a / lam + 4.0 * (ns_vnoise(p * 0.0015, seed + 5u) - 0.5)
+           + (ns_vnoise(vec2(c * 0.0042, 0.5), seed + 2u) - 0.5) * 1.3 - 0.35 * (2.0 * s - 1.0) * (2.0 * s - 1.0);
+  float hs = ns_hash(ivec2(int(sid) + 65536, int(floor(ph)) + 65536), seed + 9u);
+  float win = sin(3.14159265 * s); win *= win;                     // meets zero flat: no crease at segment ends
+  return ns_ridgeProfile(fract(ph), 0.3) * mix(0.4, 2.4, hs * hs * (3.0 - 2.0 * hs)) * win * smoothstep(0.15, 0.35, hs);
+}
 /** Height (m, world y) at desert-local (x, u). crest: 0..1 brink mask; trough: 0..1 interdune mask. */
 float ns_duneH(float x, float u, out float crest, out float trough) {
   vec2 p = vec2(x, u);
@@ -57,10 +75,10 @@ float ns_duneH(float x, float u, out float crest, out float trough) {
   float amp = ns_dzoneAmp(u);
   float near = smoothstep(7.0, 34.0, ax);
   float grow = mix(0.5, 1.0, smoothstep(25.0, 200.0, ax));
-  float cr1, cr2;
+  float cr1;
   float h1 = ns_ridges(p, NS_DW, 150.0, 0.22, 4.0, 21.0, 301u, cr1);
   vec2 W2 = vec2(NS_DW.x * 0.64 - NS_DW.y * 0.77, NS_DW.x * 0.77 + NS_DW.y * 0.64);
-  float h2 = ns_ridges(p + 37.0, W2, 46.0, 0.3, 0.4, 2.4, 311u, cr2);
+  float h2 = ns_crossRidges(p + 37.0, W2, 311u);
   float swell = (ns_fbm(p * 0.0011, 321u, 3) - 0.45) * 26.0 * smoothstep(60.0, 300.0, ax);
   float r = ns_fbm(p * 0.00055 + 3.1, 331u, 3);
   float draa = (1.0 - abs(2.0 * r - 1.0)); draa *= draa;
@@ -111,6 +129,23 @@ function ridges(px: number, pu: number, wx: number, wy: number, lam: number, k: 
   return pr * (aMin + (aMax - aMin) * hv * hv * (3 - 2 * hv));
 }
 
+/** CPU mirror of ns_crossRidges. */
+function crossRidges(px: number, pu: number, wx: number, wy: number, seed: number) {
+  const cx = -wy, cy = wx;
+  const lam = 46;
+  let a = px * wx + pu * wy;
+  const c = px * cx + pu * cy;
+  a += (vnoise(px * 0.0032, pu * 0.0032, seed) - 0.5) * 3.4 * lam * 0.33 + (vnoise(px * 0.0105, pu * 0.0105, seed + 1) - 0.5) * lam * 0.26
+     + (vnoise(px * 0.022, pu * 0.022, seed + 6) - 0.5) * lam * 0.3;
+  const sc = c / 85 + 1.5 * vnoise(px * 0.004, pu * 0.004, seed + 7);
+  const s = fract(sc), sid = Math.floor(sc);
+  const ph = a / lam + 4 * (vnoise(px * 0.0015, pu * 0.0015, seed + 5) - 0.5)
+           + (vnoise(c * 0.0042, 0.5, seed + 2) - 0.5) * 1.3 - 0.35 * (2 * s - 1) * (2 * s - 1);
+  const hs = hash(sid + 65536, Math.floor(ph) + 65536, seed + 9);
+  let win = Math.sin(3.14159265 * s); win *= win;
+  return profile(fract(ph), 0.3) * (0.4 + 2 * hs * hs * (3 - 2 * hs)) * win * smooth(0.15, 0.35, hs);
+}
+
 /** CPU mirror of ns_duneH (float64 vs float32: agrees to millimetres). Writes crest / trough into `res`. */
 export function duneHeight(x: number, u: number, zones: readonly DuneZone[], res?: { crest: number; trough: number }): number {
   const ax = Math.abs(x);
@@ -121,7 +156,7 @@ export function duneHeight(x: number, u: number, zones: readonly DuneZone[], res
   const h1 = ridges(x, u, W.x, W.y, 150, 0.22, 4, 21, 301);
   const cr1 = out.crest;
   const w2x = W.x * 0.64 - W.y * 0.77, w2y = W.x * 0.77 + W.y * 0.64;
-  const h2 = ridges(x + 37, u + 37, w2x, w2y, 46, 0.3, 0.4, 2.4, 311);
+  const h2 = crossRidges(x + 37, u + 37, w2x, w2y, 311);
   const swell = (fbm(x * 0.0011, u * 0.0011, 321, 3) - 0.45) * 26 * smooth(60, 300, ax);
   const r = fbm(x * 0.00055 + 3.1, u * 0.00055 + 3.1, 331, 3);
   let draa = 1 - Math.abs(2 * r - 1); draa *= draa;

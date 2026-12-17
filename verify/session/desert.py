@@ -27,6 +27,12 @@ SHOTS = [
     ('window-berg-dome', 'desert', 'night', 'clear', 'dim', 'window', 'at', 10335),
     ('window-berg-butte', 'desert', 'night', 'clear', 'dim', 'window', 'at', 1700),
     ('rear-berg', 'desert', 'night', 'clear', 'candle', 'rear', 'at', 11200),
+    ('wide-erg-high', 'desert', 'night', 'clear', 'candle', 'wide', 'erg', 900),
+    ('wide-erg-high-lightsoff', 'desert', 'night', 'clear', 'off', 'wide', 'erg', 900),
+    ('wide-erg-high-far', 'desert', 'night', 'clear', 'candle', 'wide', 'erg', 900),
+    ('wide-flats-high-far', 'desert', 'night', 'clear', 'candle', 'wide', 'flats', 500),
+    ('wide-flats-high', 'desert', 'night', 'clear', 'candle', 'wide', 'flats', 500),
+    ('wide-flats-high-lightsoff', 'desert', 'night', 'clear', 'off', 'wide', 'flats', 500),
     ('seated-flats', 'desert', 'night', 'clear', 'candle', 'seated', 'flats', 400),
 ]
 
@@ -53,6 +59,7 @@ with sync_playwright() as pw:
         if kind == 'at': pg.evaluate(f'() => {{ __NS.step(30, 1/60); __NS.desertGo({off}); }}')
         elif kind: pg.evaluate(f'() => __NS.jumpTo("{kind}", {off})')
         pg.evaluate(f'() => {{ __NS.setMode("{mode}"); __NS.step(150, 1/60); }}')
+        if '-high' in name: pg.evaluate('() => { __NS.camDolly(120, %s); __NS.step(60, 1/60); }' % ('1.15' if name.endswith('-far') else '0.75'))
         r = pg.evaluate('() => __NS.render()')
         pg.screenshot(path=os.path.join(OUT, name + '.png'))
         stats[name] = {'calls': r['calls'], 'tris': r['triangles']}

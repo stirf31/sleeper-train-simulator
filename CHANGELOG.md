@@ -8,6 +8,11 @@ summary; where the two disagree, the code and `STATE.md` win.
 
 ## [Unreleased]
 
+### Fixed — desert "ruled lines" from far
+- The small crossing dunes (46 m) had near-straight, evenly spaced sharp crests that read as long ruled lines and
+  corrugation from high views. They now meander, vary in spacing (30–75 m) and break into crescent segments whose
+  height fades in and out (smooth at the breaks); slope distribution unchanged (>37°: 1.30 % vs 1.23 %).
+
 ### Added — Desert geology round (`worlds/desert/geology.ts`), 0 extra draw calls
 - Inselbergs: granite domes and terraced sandstone buttes, 70–230 m tall, elongated along the wind, never closer
   than 245 m to the line; part of the ground height (GPU and CPU in lockstep), so sand banks against their feet.

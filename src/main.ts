@@ -303,6 +303,11 @@ const api = {
     return { ...calderaState, d, prof: [0, 10, 30, 60, 100, 150, 300, 800, 1500, 1900, 2300].map((x) => [x, Math.round(terrainHeightFn(x, d))]),
       left: [-10, -50, -150, -400].map((x) => [x, Math.round(terrainHeightFn(x, d))]) };
   },
+  /** Test: pull the exterior camera back / tilt it (camera-controls; clamped by the mode's limits). */
+  camDolly(dist: number, polar: number) {
+    camera.controls.dollyTo(dist, false);
+    camera.controls.rotatePolarTo(polar, false);
+  },
   /** Debug: the train's desert-local position and the inselbergs within ±3 cells. */
   desertInfo() {
     const u = DU.uDTrain.value, c = Math.floor(u / BERG_CELL);
