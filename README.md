@@ -1,5 +1,9 @@
 # Northern Sleeper
 
+[![Build, test and deploy](https://github.com/stirf31/sleeper-train-simulator/actions/workflows/deploy.yml/badge.svg)](https://github.com/stirf31/sleeper-train-simulator/actions/workflows/deploy.yml)
+
+**▶ Live demo: https://stirf31.github.io/sleeper-train-simulator/** — runs in a desktop or phone browser with WebGL2.
+
 A real-time WebGL night journey aboard a heritage sleeper train, written in TypeScript on three.js. You ride in a
 private compartment (walnut, brass, candle, roller blind) while three procedurally generated worlds stream past the
 window, joined by long granite "portal" tunnels:

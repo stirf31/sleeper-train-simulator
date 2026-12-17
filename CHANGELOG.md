@@ -8,6 +8,12 @@ summary; where the two disagree, the code and `STATE.md` win.
 
 ## [Unreleased]
 
+### Added
+- Live demo on GitHub Pages (https://stirf31.github.io/sleeper-train-simulator/).
+- GitHub Actions workflow `.github/workflows/deploy.yml`: every pull request and push runs `npm ci`, typecheck,
+  build and `verify/verify.py` (headless Chrome, SwiftShader); pushes to `main` deploy `dist/` only if all pass.
+  QA screenshots are kept as a run artifact.
+
 ## [0.1.0] — 2026-12-17
 
 First tagged baseline. Everything below was built during December 2026 and is included in this version.

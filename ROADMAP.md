@@ -35,4 +35,5 @@ Prioritised. Every item must keep the look described in HANDOVER.md §10 and the
 ## P4 — assets and delivery
 
 12. **KTX2 textures** for the kit materials when a working `toktx` is available (currently WebP).
-13. **CI**: typecheck + build + headless verify on every push (GitHub Actions).
+13. ~~**CI**: typecheck + build + headless verify on every push~~ — done (`.github/workflows/deploy.yml`, Dec 2026).
+    Next: also run `verify/golden.py` and diff against `docs/screenshots/`.

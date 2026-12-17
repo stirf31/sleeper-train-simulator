@@ -391,6 +391,11 @@
 - Debug: `?lightdebug` overlay (slot, weight, lum, selected/live, id, position, radius, colour); `__NS.beamDebug()`.
 - Checked: same ledger weights after 3 s at 30 / 60 / 120 Hz steps; interior brightness unchanged on the bed view.
 
+## Hosting + CI (Dec 2026)
+- Repo public; GitHub Pages deploys from Actions (`.github/workflows/deploy.yml`): npm ci → typecheck → build →
+  verify.py (system Chrome on ubuntu-latest, SwiftShader) → deploy dist/ (main only). PRs run the same checks.
+  Vite `base: './'` and relative `kit/` fetches make the /sleeper-train-simulator/ subpath work unchanged.
+
 ## Heritage interior (systems/heritage/*)
 - layout.ts holds every cabin constant (XC, WALL_INNER_X, CEILING_BEAM_X, BAY_Z, BAY_CENTERS…); fixtures.ts derives all
   lamp anchors from it (pendants under the beams at rib crossings, pleated sconces + reading lights mirrored on the bed
