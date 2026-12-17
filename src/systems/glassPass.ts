@@ -30,6 +30,8 @@ export class LateGlassPass extends Pass {
     });
   }
 
+  get sceneDepth() { return this.depthTex; }
+
   override setDepthTexture(t: THREE.Texture) { this.depthTex = t; }
 
   override render(renderer: THREE.WebGLRenderer, inputBuffer: THREE.WebGLRenderTarget, outputBuffer: THREE.WebGLRenderTarget) {

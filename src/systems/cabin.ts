@@ -1,3 +1,4 @@
+import { windowAir } from './heritage/windowAir';
 import * as THREE from 'three';
 import { R } from './reflections';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -312,6 +313,7 @@ export class CabinSystem implements WorldSystem {
   private H!: HMats;
   private heritage!: HeritageLights;
   private active = true;
+  prepareAir?: ReturnType<typeof windowAir>;
   /** 0..1 how lit the candle is (eases up when lit, snaps down when blown out). */
   private lit = 1;
   /** Seconds since the candle was blown out (-1 = lit / no smoke). */
@@ -443,6 +445,13 @@ export class CabinSystem implements WorldSystem {
       o.layers.set(LATE_LAYER); o.layers.enable(CabinSystem.LAYER);
       o.renderOrder = Math.max(o.renderOrder, 6);
     });
+    if (tier !== 'low' && new URLSearchParams(location.search).get('air') === '1') {
+      this.prepareAir = windowAir(this.root, {
+        inv: this.uCabinInv, lamps: this.uKeyPos, colours: this.uKeyCol,
+        blind: this.uBlindY, gain: this.uBeamGain,
+      }, new THREE.Vector3(GLASS_X, WCY, WCZ), new THREE.Vector2(WHW, WHH), WR,
+      new THREE.Vector4(TABLE.x0, TABLE.x1, TABLE.z0, TABLE.z1), TABLE.y, tier === 'high');
+    }
     this.applyLighting();
   }
 
