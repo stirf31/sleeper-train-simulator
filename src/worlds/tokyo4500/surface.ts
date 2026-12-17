@@ -5,6 +5,7 @@ import { U } from '../../core/uniforms';
 import { NEON_GLSL, SNOW_GLSL } from '../../shaders/common.glsl';
 import { PALETTE_GLSL } from '../tokyo/common';
 import { SNOWLIGHT_GLSL } from './snowlight';
+import { TK_AGE, TK_DETAIL_HEAD, TK_OCC, TK_PLANTS, TK_ROOMTYPE, TK_ROOM_BACK, TK_VARY, TK_WINVARY } from './tkdetail';
 
 /**
  * ONE material for every instanced architectural mesh in Tokyo (8 archetypes, far-field atlas, infrastructure,
@@ -66,6 +67,7 @@ ${NEON_GLSL}
 ${SNOW_GLSL}
 ${PALETTE_GLSL}
 ${SNOWLIGHT_GLSL}
+${TK_DETAIL_HEAD}
 // lit-window colour temperatures by era: showa (tungsten, green-white tubes), heisei (mixed), kardashev (cool LED)
 vec3 tk_win(float r, float era) {
   if (era < 0.5) { if (r < 0.5) return vec3(1.0, 0.6, 0.3); if (r < 0.8) return vec3(0.75, 1.0, 0.8); return vec3(1.0, 0.75, 0.5); }
@@ -96,7 +98,8 @@ vec3 tk_room(vec2 f, ivec2 cell, uint seed, float bw, float fh, float rw, vec3 r
     float fu = ns_hash(ivec2(cell.x * 7 + int(floor(p.x / 0.9)), cell.y), seed + 73u);
     c *= mix(1.0, 0.22, step(p.y, 0.45 + 0.75 * fu) * step(0.35, fu));
     c *= 1.0 - 0.35 * (1.0 - smoothstep(0.0, 0.03, abs(p.y - fh * 0.62))) * step(0.6, fu);
-    if (tv > 0.5) {                                                 // dim room lit by a TV
+${TK_ROOM_BACK}
+    if (abs(tv - 1.0) < 0.5) {                                      // dim room lit by a TV
       c *= 0.18;
       vec2 sc = vec2(p.x - bmax.x * 0.5, p.y - 1.05);
       float scr = (1.0 - smoothstep(0.42, 0.46, abs(sc.x))) * (1.0 - smoothstep(0.26, 0.3, abs(sc.y)));
@@ -108,9 +111,9 @@ vec3 tk_room(vec2 f, ivec2 cell, uint seed, float bw, float fh, float rw, vec3 r
       vec2 cp = vec2(p.x - bmax.x * 0.5, p.z - D * 0.45);
       c = rc * (0.75 + 1.5 * exp(-dot(cp, cp) * 0.7));
       if (glassy > 0.5) c = rc * (0.6 + 1.5 * (1.0 - smoothstep(0.04, 0.1, abs(fract(p.z / 1.2) - 0.5))));
-      if (tv > 0.5) c = vec3(0.3, 0.45, 0.9) * 0.12;
-    } else c = rc * (tv > 0.5 ? 0.04 : 0.15);                       // floor
-  } else c = rc * (tv > 0.5 ? 0.08 : 0.36) * mix(1.0, 0.65, p.z / D); // side walls
+      if (abs(tv - 1.0) < 0.5) c = vec3(0.3, 0.45, 0.9) * 0.12;
+    } else c = rc * (abs(tv - 1.0) < 0.5 ? 0.04 : 0.15);            // floor
+  } else c = rc * (abs(tv - 1.0) < 0.5 ? 0.08 : 0.36) * mix(1.0, 0.65, p.z / D); // side walls
   return c * mix(0.55, 1.15, clamp(p.y / fh, 0.0, 1.0));            // brighter towards the ceiling
 }
 float tk_facade(inout vec3 alb, vec3 Nl, vec3 Nw) {
@@ -337,7 +340,7 @@ float tk_facade(inout vec3 alb, vec3 Nl, vec3 Nw) {
   bool tile11 = code == 11 && kmod != 2;
 
   alb = base * (0.85 + 0.3 * hs);
-  // dark textured concrete / tile (never pure black) with some sheen so walls pick up neon and window spill
+${TK_VARY}  // dark textured concrete / tile (never pure black) with some sheen so walls pick up neon and window spill
   float conc = ns_fbm(vec2(h, v) * 0.35, seed + 5u, 3);
   alb = max(alb, vec3(0.022, 0.024, 0.03)) * (0.8 + 0.4 * conc);
   if (code == 1 || code == 6 || tile11) {
@@ -360,6 +363,7 @@ float tk_facade(inout vec3 alb, vec3 Nl, vec3 Nw) {
     return 0.0;
   }
 
+${TK_WINVARY}
   float shopH = (code == 1 || code == 6 || code == 2 || code == 0) ? 4.2 : code == 11 ? fh : 0.0;
   vec2 cellf = vec2(h / bw, (v - shopH) / fh);
   ivec2 cell = ivec2(floor(cellf)) + ivec2(4096);
@@ -370,7 +374,7 @@ float tk_facade(inout vec3 alb, vec3 Nl, vec3 Nw) {
   // occupancy: whole floors switch on and off (offices), with a per-window scatter (homes)
   float occFloor = ns_hash(ivec2(cell.y, fid), seed + 11u);
   float occ = mix(0.04, 0.7, occFloor * occFloor) * occMul;
-  ivec2 grp = glassy > 0.5 ? ivec2(cell.x / 5, cell.y) : cell;      // offices light up in bays of five
+${TK_OCC}  ivec2 grp = glassy > 0.5 ? ivec2(cell.x / 5, cell.y) : cell;      // offices light up in bays of five
   float r = ns_hash(grp + ivec2(fid * 977, 0), seed + 23u);
   float lit = step(r, occ);
   float temp = ns_hash(ivec2(cell.y / 3, fid), seed + 31u);
@@ -397,7 +401,8 @@ float tk_facade(inout vec3 alb, vec3 Nl, vec3 Nw) {
   else if (kind < 0.42) rc = vec3(1.0, 0.6, 0.3);                    // warm tungsten
   else if (kind < 0.68) rc = mix(wc, vec3(0.85, 0.93, 1.0), 0.55);   // cool fluorescent
   float tv = (glassy < 0.5 && kind > 0.87) ? 1.0 : 0.0;              // dim blue TV rooms
-  vec3 room = tk_room(f, cell, seed, bw, fh, glassy > 0.5 ? 5.0 : 1.0, rd, rc, glassy, tv);
+${TK_ROOMTYPE}
+  vec3 room = tk_room(f, cell, seed, bw, fh, glassy > 0.5 ? 5.0 : 1.0, rd, rc, glassy, rtype);
   float cur = step(0.55, ns_hash(cell, seed + 43u)) * (1.0 - glassy) * (1.0 - tv);
   float cw = 0.12 + 0.22 * ns_hash(cell, seed + 45u);
   float ex = (f.x - wx) / max(1.0 - 2.0 * wx, 0.01);
@@ -410,6 +415,7 @@ float tk_facade(inout vec3 alb, vec3 Nl, vec3 Nw) {
   float slatF = f.y * fh / 0.07;
   float slat = mix(0.5 + 0.5 * smoothstep(0.1, 0.6, abs(fract(slatF) - 0.5) * 2.0), 0.75, smoothstep(0.3, 0.8, fwidth(slatF)));
   room = mix(room, rc * 0.42 * slat, bl * smoothstep(blY - aa.y, blY + aa.y, f.y));                    // blinds
+${TK_PLANTS}
   room = mix(room, (room.r + room.g + room.b) * 0.333 * rc, far);    // details average out with distance
   vec3 inside = room * lit * inten;
   if (code == 0) {                                                // deco: pilasters + chevron spandrels
@@ -449,9 +455,10 @@ float tk_facade(inout vec3 alb, vec3 Nl, vec3 Nw) {
   float occG = mix(0.08, 0.5, ns_vnoise(vec2(h / 6.0, v / 5.0), seed + 13u)) * occMul;
   vec3 avg = tk_win(fract(hs * 7.0), era) * occG * 0.1;
   tkEm += mix(inside * glow, avg, far) * level;
+${TK_AGE}
   // light bounce on the jambs and on the wall / sill just under a lit window
   float under = (1.0 - smoothstep(0.0, 0.14, wy0 - f.y)) * step(f.y, wy0) * tk_box(vec2(f.x, 0.5), vec2(wx, 0.0), vec2(1.0 - wx, 1.0), aa);
-  tkEm += rc * lit * inten * (under * 0.07 + reveal * (1.0 - head) * 0.09) * level * (1.0 - far) * float(v > shopH + 0.5);
+  tkEm += rc * lit * inten * (under * 0.07 + reveal * (1.0 - head) * 0.09) * level * (1.0 - far) * float(v > shopH + 0.5) * (1.0 - 0.7 * tkDirt);
   alb = mix(alb, alb * 0.55, reveal);                                // recessed jambs
   alb = mix(alb, alb * 0.45, head);                                  // shadowed head
   alb = mix(alb, mix(alb * 0.45, vec3(0.012, 0.016, 0.022), glassy), pane * (1.0 - far));
@@ -515,6 +522,7 @@ const AFTER_MAP = /* glsl */ `{
   tkEm *= 1.0 - sn;
   vec3 Ns = normalize(mix(Nw, vec3(0.0, 1.0, 0.0), (1.0 - up) * 0.85));   // sills / rime lit as small ledges
   tkEm += ns_snowLight(nsWorldPos, Ns, sp + vec2(0.0, vTkL.y), ivec2(int(seed & 1023u) * 64, 0), sn);
+  tkEm += tk_boardLight(nsWorldPos, Nw) * diffuseColor.rgb;          // billboards / screens light what faces them
 }`;
 
 export function makeSurfaceMaterial(): THREE.MeshStandardMaterial {
@@ -526,9 +534,10 @@ export function makeSurfaceMaterial(): THREE.MeshStandardMaterial {
     fragmentAfterMap: AFTER_MAP,
     fragmentRoughness: 'roughnessFactor *= tkRough;',
     fragmentEmissive: 'totalEmissiveRadiance += tkEm;',
-    extraUniforms: { uTkSky: U.uSkyHorizon, uNeonPos: U.uNeonPos, uNeonCol: U.uNeonCol, uTkMoonDir: U.uMoonDir, uTkMoonCol: U.uMoonColor },
+    extraUniforms: { uTkSky: U.uSkyHorizon, uNeonPos: U.uNeonPos, uNeonCol: U.uNeonCol, uTkMoonDir: U.uMoonDir, uTkMoonCol: U.uMoonColor,
+      uTkFx: U.uTkFx, uBoardPos: U.uBoardPos, uBoardCol: U.uBoardCol, uBoardExt: U.uBoardExt },
   });
-  chainVertex(m, VERT_BEGIN, '|tk-arch1');
+  chainVertex(m, VERT_BEGIN, '|tk-arch2');
   // roughness 1: the reflection patch keeps each part's own roughness (min), so only glass / titanium mirror
   return patchWet(m, { kind: 'facade', roughness: 1.0 });
 }

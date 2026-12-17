@@ -36,6 +36,7 @@ export function flickerGain(mode: number, ph: number, _seed: number, t: number):
 }
 
 const POOL_MAX = 32;
+const BOARD_N = 10, BOARD_R = 220;
 
 export class NeonLights {
   /** B's own zones (pooled objects, `count` live). */
@@ -100,6 +101,47 @@ export class NeonLights {
       let tx = b.tx, tz = b.tz;
       if (tx === undefined) { tx = z.nz !== undefined ? z.nz : 1; tz = z.nx !== undefined ? -z.nx : 0; }
       ext[i].set(tx, tz, z.halfW ?? 0, z.halfH ?? 0);
+    }
+  }
+
+  /**
+   * Billboards and screens (zones with an area and a facing, published by megaAds) nearest the camera →
+   * U.uBoardPos/Col/Ext for facades. Each is faded by its distance against the next-nearest one that missed the
+   * list (and 220 m), so a light leaving or joining the list is already dark: nothing pops.
+   */
+  private bKeys = new Float32Array(BOARD_N + 1);
+  private bBest: NeonZone[] = [];
+  uploadBoards(d: number, cx: number, cy: number, cz: number) {
+    const best = this.bBest, keys = this.bKeys;
+    best.length = 0;
+    for (const c of TokyoRegistry.chunks()) {
+      if (c.id !== 'mega-ads') continue;
+      for (const z of c.zones) {
+        if (!z.halfW || z.nx === undefined || z.nz === undefined) continue;
+        const dx = z.x - cx, dy = z.y - cy, dz = d - z.u - cz;
+        const s = dx * dx + dy * dy + dz * dz;
+        if (s > BOARD_R * BOARD_R) continue;
+        // keep the BOARD_N + 1 nearest, sorted ascending (bounded insertion; n is tiny)
+        let i: number;
+        if (best.length <= BOARD_N) { i = best.length; best.push(z); }
+        else if (s < keys[BOARD_N]) i = BOARD_N;
+        else continue;
+        while (i > 0 && keys[i - 1] > s) { keys[i] = keys[i - 1]; best[i] = best[i - 1]; i--; }
+        keys[i] = s; best[i] = z;
+      }
+    }
+    const cut = Math.sqrt(best.length > BOARD_N ? keys[BOARD_N] : BOARD_R * BOARD_R);
+    const P = U.uBoardPos.value, C = U.uBoardCol.value, E = U.uBoardExt.value;
+    for (let i = 0; i < BOARD_N; i++) {
+      const z = best[i];
+      if (!z || i >= best.length) { P[i].set(0, -1e4, 0, 0.001); C[i].setRGB(0, 0, 0); continue; }
+      const dist = Math.sqrt(keys[i]);
+      const t = Math.min(1, Math.max(0, (dist - 0.6 * cut) / (0.4 * cut)));
+      const k = z.intensity * this.gain(z) * (1 - t * t * (3 - 2 * t));
+      const nzL = -(z.nz as number);                         // zones store nz along +u; train-local z = d − u
+      P[i].set(z.x, z.y, d - z.u, Math.max(60, z.radius * 4));
+      C[i].setRGB(z.r * k, z.g * k, z.b * k);
+      E[i].set(z.nx as number, nzL, z.halfW as number, z.halfH ?? 0);
     }
   }
 

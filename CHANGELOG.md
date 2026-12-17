@@ -8,6 +8,17 @@ summary; where the two disagree, the code and `STATE.md` win.
 
 ## [Unreleased]
 
+### Added — Tokyo realism round (facades), 0 extra draw calls (`worlds/tokyo4500/tkdetail.ts`)
+- Weathering from a per-building age (Shōwa oldest): dirt streaks under sills and from the roofline, rust runs under
+  some windows, repaired tile patches, sun-faded paint, a darker splash zone at street level. At night the dirt also
+  dims the window-light glow on the wall, which is where streaks show.
+- Less repetition: per-building tone and tint, podium cladding on some buildings, varied window proportions,
+  buildings from near-vacant to busy.
+- Interiors: kitchens, bare-bulb rooms, LED-lit rooms, storage rooms, plant silhouettes on sills.
+- Billboards and screens light the facades that face them: the 10 nearest the camera as one-sided rectangular
+  lights, faded by distance against the next-nearest, so none pops.
+- `?tkfx=age,variety,interiors,boardGain` (`0,0,0,0` = previous look); `verify/session/tokyo.py`; `__NS.boards()`.
+
 ### Added — atmosphere
 - Two-layer analytic atmosphere in the shared fog (`shaders/aerial.ts`), 0 extra draw calls:
   - haze weighted by air density along the view ray (exponential in height, closed form): valleys thicken, peaks

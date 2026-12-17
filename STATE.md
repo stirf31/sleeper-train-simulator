@@ -391,6 +391,24 @@
 - Debug: `?lightdebug` overlay (slot, weight, lum, selected/live, id, position, radius, colour); `__NS.beamDebug()`.
 - Checked: same ledger weights after 3 s at 30 / 60 / 120 Hz steps; interior brightness unchanged on the bed view.
 
+## Tokyo realism round — facades (Dec 2026) — worlds/tokyo4500/tkdetail.ts, spliced into surface.ts
+- Age = per-building hash by era (Shōwa .65–1, Heisei .3–.75, future .05–.25, present-day .15–.9) × uTkFx.x.
+  Drip below sills: exp(−dS/(0.8–3.2 m)) × (fine vertical lines + sill-end corners); roofline streaks (scaled
+  archetypes only, H > 4 m); rust runs on ≤ 16 % × age of windows; tile repair patches (2 bays × 2 floors, ≤ 10 % ×
+  age); fade toward grey × 0.35·age; splash zone < 1.1 m. Far: only the mean darkening (no moiré). The dirt also
+  scales the under-window glow (× (1 − 0.7·dirt)) so streaks read at night.
+- Variety (uTkFx.y): value ×0.78–1.22, warm/cool tint ±5 %, podium cladding (55 % of buildings, 1–3 floors, stone /
+  light tile / brown tile; not on glass towers), window inset ×0.75–1.25 and head ±5 %, occupancy ×0.6–1.4 with 8 %
+  near-vacant (×0.12).
+- Interiors (uTkFx.z): tk_room's last parameter is now the room type (0 lived-in, 1 TV, 2 bare bulb, 3 kitchen,
+  4 storage); 3 % LED-strip rooms; 14 % of windows have plant silhouettes on the sill.
+- Board light (uTkFx.w = 1.6): NeonLights.uploadBoards picks the 11 nearest mega-ads zones with an area + facing
+  within 220 m of the camera, keeps 10, fades each by smoothstep(0.6·cut, cut, dist) where cut = distance of the
+  11th (or 220 m); reach max(60 m, 4 × radius), att (1 − d²/r²)²/(1 + 0.004 d²), one-sided (front only).
+- Measured (SwiftShader): draw calls / triangles unchanged (desktop and low tier); 0 console / shader errors; Tokyo
+  rear run frame-to-frame steps 16.2 max / 5.2 p95 vs 19.2 / 5.1 with `tkfx=0,0,0,0`. Effects are subtle at night by
+  nature (walls are near-black); visible mainly on lit walls and under lit windows.
+
 ## Two-layer atmosphere (Dec 2026) — shaders/aerial.ts, weather.updateAtmosphere, ADR 0008
 - Haze: exp² optical depth × mean of exp(−y/H) along the ray (closed form, clamped 0.3–1.8), H = 250 m (desert 300,
   Tokyo 260). Horizon guarantee and sky match unchanged; particles keep distance-only `ns_fogFactor`.

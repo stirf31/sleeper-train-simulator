@@ -12,7 +12,9 @@ ARGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-
 RUNS = [('caldera-approach', 'hokkaido', 'predawn', 'clear', 'window', 'caldera', -1300, 90, 6),
         ('foothills', 'hokkaido', 'predawn', 'clear', 'window', 'foothills', 0, 90, 6),
         ('portal-hk', 'hokkaido', 'predawn', 'clear', 'seated', 'portal', -500, 110, 10),
-        ('tokyo', 'tokyo4500', 'night', 'steady', 'window', None, 0, 90, 3)]
+        ('tokyo', 'tokyo4500', 'night', 'steady', 'window', None, 0, 90, 3),
+        ('tokyo-rear-long', 'tokyo4500', 'night', 'light', 'rear', 'canyon', 0, 120, 8)]
+ONLY = set(os.environ.get('ONLY', '').split(',')) - {''}
 def serve():
     h = functools.partial(http.server.SimpleHTTPRequestHandler, directory=os.path.join(ROOT, 'dist'))
     h.log_message = lambda *a: None
@@ -24,6 +26,7 @@ port = serve(); out = {}
 with sync_playwright() as pw:
     b = pw.chromium.launch(executable_path=CHROME, args=ARGS)
     for name, biome, clock, weather, mode, kind, off, frames, k in RUNS:
+        if ONLY and name not in ONLY: continue
         pg = b.new_page(viewport={'width': 320, 'height': 180})
         pg.goto(f'http://127.0.0.1:{port}/?test&quality=high&auto=0&seed=1729&biome={biome}&{EXTRA}', wait_until='load', timeout=180000)
         pg.wait_for_selector('body[data-ready="1"]', state='attached', timeout=240000)

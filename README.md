@@ -75,7 +75,7 @@ npm run typecheck # tsc --noEmit (strict)
 `?biome=hokkaido|desert|tokyo4500` · `?quality=high|medium|low` · `?mode=seated|window|bed|freelook|tracking|rear|wide|front34|orbit`
 · `?light=candle|dim|bright` / `?candle=off` · `?blind=open|half|closed|0..1` · `?time=dusk|night|predawn|dawn|morning|0..1`
 · `?cycle=<s>` · `?weather=clear|light|steady|heavy|blizzard|auto` · `?speed=` · `?journey=loop` · `?dur=h,t,d` · `?seed=`
-· `?auto=0` · `?nostop` · `?tone=aces` · `?atmo=off` (old fog, for comparison) · `?lightdebug` (window-light overlay) · `?test` (headless mode, see below).
+· `?auto=0` · `?nostop` · `?tone=aces` · `?atmo=off` (old fog, for comparison) · `?tkfx=0,0,0,0` (Tokyo facades before the realism round) · `?lightdebug` (window-light overlay) · `?test` (headless mode, see below).
 
 ## Quality assurance
 

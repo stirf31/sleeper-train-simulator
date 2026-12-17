@@ -301,6 +301,11 @@ const api = {
     return { ...calderaState, d, prof: [0, 10, 30, 60, 100, 150, 300, 800, 1500, 1900, 2300].map((x) => [x, Math.round(terrainHeightFn(x, d))]),
       left: [-10, -50, -150, -400].map((x) => [x, Math.round(terrainHeightFn(x, d))]) };
   },
+  /** Debug: the billboard / screen lights uploaded for Tokyo facades (pos + reach, colour, normal + extents). */
+  boards() {
+    return U.uBoardPos.value.map((p, i) => ({ p: p.toArray().map((x) => +x.toFixed(1)), c: U.uBoardCol.value[i].toArray().map((x) => +x.toFixed(2)),
+      e: U.uBoardExt.value[i].toArray().map((x) => +x.toFixed(2)) })).filter((b) => b.p[1] > -1e3);
+  },
   /** Jump forward to `offset` metres into the next event of `kind` (tests / bookmarks). */
   jumpTo(kind: string, offset = 0) {
     const d = state.train.trackDistance;

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { U } from '../../core/uniforms';
 import { ORIGIN_STEP } from '../../core/constants';
 import type { QualityTier, WorldState } from '../../types/world';
 import type { LightSink } from '../tokyo/sink';
@@ -15,6 +16,10 @@ import type { SignPlacement } from '../../types/signLibrary';
 import { createSignLibrary, type SignLibraryImpl } from './signs/library';
 import { createSignRenderer } from './signs/renderer';
 import { layoutSigns, BLOCK, CONTEXT } from './signs/layout';
+
+/** `?tkfx=age,variety,interiors,boardGain` (e.g. 0,0,0,0 = the look before the Tokyo realism round), for A/B. */
+const TKFX = typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('tkfx');
+if (TKFX) { const v = TKFX.split(',').map(Number); U.uTkFx.value.set(v[0] ?? 1, v[1] ?? 1, v[2] ?? 1, v[3] ?? 1.6); }
 
 /**
  * Neon signage, kinetic light installations, light spill (Agent B).
@@ -107,6 +112,7 @@ export class NeonSystem {
     this.scroll.position.z = d - anchor;
     this.lights.upload(d, this.cam.x, this.cam.y, this.cam.z, s.time);
     this.lights.uploadGround(d, this.cam.x, this.cam.z);
+    this.lights.uploadBoards(d, this.cam.x, this.cam.y, this.cam.z);
   }
 
   collectLights(s: WorldState, add: LightSink): void {

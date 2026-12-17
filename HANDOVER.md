@@ -138,6 +138,9 @@ See ARCHITECTURE.md for the full picture. Essentials:
   dawn glow), hemisphere + moon lights, sky env map for exterior lacquer and rails.
 - `shaders/aerial.ts`: one function for night sky and aerial perspective (Bruneton-style, simplified), replaces
   three's fog chunks. Fog density from weather (`weather.ts`), 100 % at 0.85 × chunk radius.
+- Tokyo facade realism (Dec 2026, `worlds/tokyo4500/tkdetail.ts`): per-building age → streaks, rust, repairs,
+  fading; per-building variety (tone, podium, window proportions, occupancy); more room types and sill plants;
+  billboards / screens light facing facades (U.uBoardPos/Col/Ext, NeonLights.uploadBoards). `?tkfx=` toggles.
 - Two-layer atmosphere (Dec 2026, ADR 0008): the haze is weighted by the mean air density along the view ray
   (exponential in height, scale 250 m, closed form) so valleys thicken and peaks clear; a ground-mist layer
   (`U.uMist`: density, ceiling y −2, 3 m fall-off above, 25 m deep) is integrated exactly and lit like the low sky

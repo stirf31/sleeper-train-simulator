@@ -79,6 +79,13 @@ export const U = {
   /** Four nearest neon zones for in-scatter in the humid Tokyo air (copied from uNeonPos/uNeonCol; world space). */
   uGlowPos: { value: Array.from({ length: 4 }, () => new THREE.Vector4(0, -1e4, 0, 0.001)) },
   uGlowCol: { value: Array.from({ length: 4 }, () => new THREE.Color(0, 0, 0)) },
+  /** Tokyo facade realism switches (worlds/tokyo4500/tkdetail.ts): (age, variety, interiors, billboard-light gain). */
+  uTkFx: { value: new THREE.Vector4(1, 1, 1, 1.6) },
+  /** 10 billboard / screen zones nearest the camera (train-local): (pos, reach), colour × intensity × fade,
+   *  (normal x, normal z, half width, half height). Written by NeonLights.uploadBoards. */
+  uBoardPos: { value: Array.from({ length: 10 }, () => new THREE.Vector4(0, -1e4, 0, 0.001)) },
+  uBoardCol: { value: Array.from({ length: 10 }, () => new THREE.Color(0, 0, 0)) },
+  uBoardExt: { value: Array.from({ length: 10 }, () => new THREE.Vector4(1, 0, 0, 0)) },
   /** Caldera lake (Lake Mashū): (centre u, active, -, -). Mirrors terrain.ts `caldera`. */
   uCald: { value: new THREE.Vector4(1e9, 0, 0, 0) },
 };
