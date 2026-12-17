@@ -83,6 +83,11 @@ const train = new TrainSystem(scene);
 const ourCarriage = train.carriages[TRAIN.ourCarriage];
 lighting.skyEnvTargets.push(...train.reflective, environment.railMaterial);
 const cabin = new CabinSystem(ourCarriage, renderer, state.perf.tier);
+let airEnabled = !!cabin.prepareAir;
+if (airEnabled) window.addEventListener('keydown', (event) => {
+  if (event.code === 'KeyV' && !event.repeat && !event.ctrlKey && !event.altKey && !event.metaKey)
+    airEnabled = !airEnabled;
+});
 
 const EXPOSURE = { candle: 1.0, dim: 0.95, bright: 0.9, off: 1.0, exterior: 1.2 };   // off: properly dark (no adaptation boost)
 // every light must be visible to the reflection camera's layer, or the light count (and programs) would differ
@@ -234,6 +239,7 @@ function renderFrame(dt: number) {
   reflections.preRender(state, camera.camera);
   cabin.uBgOn.value = reflections.historyOn && state.perf.postprocessing ? 1 : 0;
   if (tokyo.visible) reflections.renderPlanar(renderer, scene, camera.camera);
+  cabin.prepareAir?.(airEnabled && interior && state.perf.postprocessing ? glassPass.sceneDepth : null, vc);
   perf.render(scene, camera.camera, dt);
   reflections.postRender(camera.camera);
 }

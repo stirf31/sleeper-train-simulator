@@ -412,3 +412,11 @@
 - Over 300 lines: environment, cabin, reflections (433), neonMount (341), archetypes, streets, surface.
 - Large Tokyo pieces bend only at their corners (slight shear on tight curves).
 - Bore mouths pick up sky light for ~40 m before tunnelFactor saturates (Phase-3 behaviour).
+
+## Priority 1 draft — cabin window scattering
+
+Opt in with `?air=1&biome=tokyo4500&auto=0&mode=seated&candle=off&seed=1729` on medium/high, with post-processing enabled. V toggles the effect without changing the route. Default and low tier keep the original rendering. This branch does not incorporate the experimental beam handover in PR #1.
+
+- src/systems/heritage/windowAir.ts consumes the same beam slots as the cabin. It clips the camera ray to the opaque depth buffer, glass and each source's projected aperture. A midpoint approximation estimates extinction-free single scattering over that segment. The table shadow, blind and rounded corners are approximate. Other props occlude the viewer through depth but do not cast volumetric shadows.
+- One additive late-layer quad and one seeded dust point cloud (480 high, 220 medium). No new textures, render targets, random light sources or extra scene lights. No reflected dust or shafts. The shader does full-resolution work. Measure fragment cost on real GPUs before considering default activation.
+- Run `npm ci`, `npm run typecheck`, `npm run build`, then `python verify/window_air.py` with Pillow and Playwright installed. Set CHROME to a Chromium executable or use Playwright Chromium. Inspect verify/out/night for fixed-step Tokyo frames. Check moving shots, tunnels, stops and other worlds before release.
