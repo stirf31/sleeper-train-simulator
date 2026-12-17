@@ -8,6 +8,16 @@ summary; where the two disagree, the code and `STATE.md` win.
 
 ## [Unreleased]
 
+### Added — atmosphere
+- Two-layer analytic atmosphere in the shared fog (`shaders/aerial.ts`), 0 extra draw calls:
+  - haze weighted by air density along the view ray (exponential in height, closed form): valleys thicken, peaks
+    clear — far caldera rim contrast +5–10 %;
+  - ground mist (radiation fog) in Hokkaido: forms on clear, calm nights, thickest before dawn, burns off after
+    sunrise, absent in snow, in tunnels and near the caldera; lit like the low sky (moon corona, dawn);
+  - Tokyo: thin humid haze plus light from the four nearest neon zones scattered into the air;
+  - Desert: haze weighting only; the air stays clean.
+- `?atmo=off` shows the previous fog; `verify/session/atmo.py` (fixed shots) and `atmo_motion.py` (popping check).
+
 ### Added
 - Live demo on GitHub Pages (https://stirf31.github.io/sleeper-train-simulator/).
 - GitHub Actions workflow `.github/workflows/deploy.yml`: every pull request and push runs `npm ci`, typecheck,

@@ -391,6 +391,20 @@
 - Debug: `?lightdebug` overlay (slot, weight, lum, selected/live, id, position, radius, colour); `__NS.beamDebug()`.
 - Checked: same ledger weights after 3 s at 30 / 60 / 120 Hz steps; interior brightness unchanged on the bed view.
 
+## Two-layer atmosphere (Dec 2026) — shaders/aerial.ts, weather.updateAtmosphere, ADR 0008
+- Haze: exp² optical depth × mean of exp(−y/H) along the ray (closed form, clamped 0.3–1.8), H = 250 m (desert 300,
+  Tokyo 260). Horizon guarantee and sky match unchanged; particles keep distance-only `ns_fogFactor`.
+- Ground mist: ρ = M below the ceiling c (−2 m; Tokyo −6) down to c − 25 m, M·exp(−(y−c)/3 m) above (Tokyo 10 m);
+  τ = L·(G(b) − G(a))/(b − a) exact; colour = ns_sky(low, along the view) × 0.9. Hokkaido M = 0.010 × 0.35 ×
+  clock curve (dusk 0 → night .45 → pre-dawn/dawn 1 → morning .25) × clear/calm × (1 − tunnel) × (1 − caldera
+  nearness 150–1000 m). Tokyo M = 0.0035. Desert 0.
+- Tokyo neon in-scatter: 4 strongest of the 8 nearest zones, Σ C·(atan((L−tc)/h) − atan(−tc/h))/h, h floored at
+  5 m, gain 0.006 (0.012 lifted the window view's black level from 1 to 8 /255).
+- Measured (SwiftShader, same build `?atmo=off` vs on): draw calls / triangles unchanged; far-rim contrast 10.4 →
+  11.0–11.5; frame-to-frame luminance steps unchanged (caldera approach 1.01→1.02, foothills 0.99→0.99, portal
+  1.24→1.22, Tokyo 3.26→3.0); Tokyo mean +3–4 /255. Desert: no visible change (relief too low for a 300 m scale).
+- Heights are post-bend world y: on a grade the mist datum drifts a few metres at 2–3 km (invisible under the haze).
+
 ## Hosting + CI (Dec 2026)
 - Repo public; GitHub Pages deploys from Actions (`.github/workflows/deploy.yml`): npm ci → typecheck → build →
   verify.py (system Chrome on ubuntu-latest, SwiftShader) → deploy dist/ (main only). PRs run the same checks.

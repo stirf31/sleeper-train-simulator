@@ -69,6 +69,16 @@ export const U = {
   uRain: { value: 0 },
   uWet: { value: 0 },
   uGorge: { value: new THREE.Vector4(1e9, -1e9, 210, 0) },
+  /** Atmosphere (owner: weather; shaders/aerial.ts). Haze height weighting: (scale height m, datum y, min factor,
+   *  on 0/1). Off = the old distance-only fog exactly. */
+  uHaze: { value: new THREE.Vector4(0, 0, 1, 0) },
+  /** Ground mist layer: (density 1/m below the ceiling, ceiling y, scale height above it m, layer depth m). */
+  uMist: { value: new THREE.Vector4(0, -2, 3, 25) },
+  /** Mist look: (brightness × low-sky colour, neon in-scatter gain, -, -). */
+  uMistTone: { value: new THREE.Vector4(0.9, 0, 0, 0) },
+  /** Four nearest neon zones for in-scatter in the humid Tokyo air (copied from uNeonPos/uNeonCol; world space). */
+  uGlowPos: { value: Array.from({ length: 4 }, () => new THREE.Vector4(0, -1e4, 0, 0.001)) },
+  uGlowCol: { value: Array.from({ length: 4 }, () => new THREE.Color(0, 0, 0)) },
   /** Caldera lake (Lake Mashū): (centre u, active, -, -). Mirrors terrain.ts `caldera`. */
   uCald: { value: new THREE.Vector4(1e9, 0, 0, 0) },
 };

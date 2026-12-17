@@ -138,6 +138,14 @@ See ARCHITECTURE.md for the full picture. Essentials:
   dawn glow), hemisphere + moon lights, sky env map for exterior lacquer and rails.
 - `shaders/aerial.ts`: one function for night sky and aerial perspective (Bruneton-style, simplified), replaces
   three's fog chunks. Fog density from weather (`weather.ts`), 100 % at 0.85 × chunk radius.
+- Two-layer atmosphere (Dec 2026, ADR 0008): the haze is weighted by the mean air density along the view ray
+  (exponential in height, scale 250 m, closed form) so valleys thicken and peaks clear; a ground-mist layer
+  (`U.uMist`: density, ceiling y −2, 3 m fall-off above, 25 m deep) is integrated exactly and lit like the low sky
+  (moon corona, dawn, city glow). Hokkaido mist = radiation fog: builds through the night, thickest pre-dawn, burns
+  off after dawn, only in clear/light calm weather, none in bores, faded out near the caldera (the lake keeps its
+  own bowl mist). Tokyo: thin humid street haze + in-scatter from the 4 nearest neon zones (`U.uGlowPos/Col`,
+  closed-form single scattering). Desert: haze weighting only (clean air). Profiles in `weather.updateAtmosphere`.
+  `?atmo=off` restores the old fog for A/B; `?mist= ?tkmist= ?hazeH= ?tone= ?neon=` tune it.
 - `weather.ts`: instanced GPU snow (world, near, bokeh, slipstream/wake layers), wind gusts, clearing over the
   caldera/gorge, desert dust.
 
@@ -279,6 +287,7 @@ Full chronology: CHANGELOG.md, STATE.md, docs/STATE-history.md. Load-bearing dec
    effect; nothing may pop (ADR 0005).
 6. **Portal swaps in darkness** — worlds change only where nothing is visible (ADR 0006).
 7. **Draw-call budget 140 on every tier** (ADR 0007).
+7b. **Height-aware fog in closed form, not volumetrics** — mist and layered haze at 0 draws (ADR 0008).
 8. Removed at the owner's request and not to be re-added without asking: train sound module (Dec 2026), the gorge +
    bridge set piece and the second mountain pass (replaced by the caldera lake and foothills/forest), the glacier, a
    berth night light, the window sill + brass nosing.

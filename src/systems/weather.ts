@@ -249,6 +249,26 @@ class SnowLayer {
 
 /** Over Tokyo the world layer's column reaches down to the street (y = −14) so flakes fall past the shopfronts. */
 const TOKYO_COLUMN = new THREE.Vector3(64, 33, 140);
+/** Atmosphere switches: ?atmo=off restores the old distance-only fog (A/B); ?mist= ?hazeH= ?tone= ?neon= tune it. */
+const ATMO_Q = new URLSearchParams(typeof location === 'undefined' ? '' : location.search);
+const ATMO = {
+  on: ATMO_Q.get('atmo') !== 'off',
+  mist: Number(ATMO_Q.get('mist') ?? 0.35),
+  tkMist: Number(ATMO_Q.get('tkmist') ?? 1),
+  hazeH: Number(ATMO_Q.get('hazeH') ?? 250),
+  tone: Number(ATMO_Q.get('tone') ?? 0.9),
+  neon: Number(ATMO_Q.get('neon') ?? 0.006),
+};
+/** Radiation-fog build-up over the clock (phase, amount). */
+const MIST_CLOCK: [number, number][] = [[0, 0], [0.16, 0.45], [0.56, 1], [0.74, 1], [0.88, 0.25], [1, 0]];
+const GLOW_KEY = new Float32Array(8);
+function piecewise(x: number, pts: [number, number][]) {
+  for (let i = 1; i < pts.length; i++) {
+    const [x1, y1] = pts[i];
+    if (x <= x1) { const [x0, y0] = pts[i - 1]; return y0 + (y1 - y0) * smoothstep(0, 1, (x - x0) / (x1 - x0)); }
+  }
+  return pts[pts.length - 1][1];
+}
 const TOKYO_CENTER_Y = 0.5;
 /** Desert: blowing sand fills only the lowest few metres over the pan (ground ≈ −1.75). */
 const DESERT_COLUMN_Y = 4.6;
@@ -302,6 +322,8 @@ export class WeatherSystem implements WorldSystem {
   }
 
   private exterior = true;
+  /** Nearness of the caldera (0..1): the lake keeps its own bowl mist, the ground-mist layer stands back. */
+  private cald = 0;
   setExterior(exterior: boolean) {
     this.exterior = exterior;
     this.near.mesh.visible = exterior;
@@ -321,15 +343,19 @@ export class WeatherSystem implements WorldSystem {
     // Gusts: slow noise envelope drives wind, effective snowfall and fog.
     const gust = vnoise(t * 0.045, 1.5, 31) * 0.7 + vnoise(t * 0.17, 2.5, 32) * 0.3;
     // Over the gorge and the caldera the cloud breaks: snow thins and the air clears so the far rim is visible kilometres away.
-    let clear = 0;
+    let clear = 0, cald = 0;
     const d = s.train.trackDistance;
     for (const e of this.wide(s)) {
       const dist = Math.max(e.start - d, d - e.end, 0);
       if (e.kind === 'gorge') clear = Math.max(clear, 1 - smoothstep(150, 900, dist));
-      else if (e.kind === 'caldera') clear = Math.max(clear, 1 - smoothstep(150, 900, dist));
+      else if (e.kind === 'caldera') {
+        clear = Math.max(clear, 1 - smoothstep(150, 900, dist));
+        cald = Math.max(cald, 1 - smoothstep(150, 1000, dist));   // 0 where the event enters the 1 km window
+      }
       else if (e.kind === 'pass') clear = Math.max(clear, 0.6 * (1 - smoothstep(100, 500, dist)));
     }
     this.clear = damp(this.clear, clear, 0.6, s.dt);
+    this.cald = damp(this.cald, cald, 0.6, s.dt);
     // Tokyo 4500: the same Hokkaido snow front continues over the megacity. Urban convergence (waste-heat updrafts
     // feeding the band) makes it denser, and the street canyons channel faster, choppier gusts.
     const bz = s.journey.biomeBlend;
@@ -354,6 +380,7 @@ export class WeatherSystem implements WorldSystem {
     const tkFog = (0.00056 + 0.00038 * snowTk) * (0.75 + 0.25 * W.fog);
     const dsFog = 0.00058 + 0.00028 * gust;                    // dry haze: dunes read 2–3 km out
     a.fogDensity = ((snowFog + (tkFog - snowFog) * bz) * (1 - dz) + dsFog * dz) * (1 + a.enclosure * 1.5);
+    this.updateAtmosphere(s, bz, dz);
     // rain is gone for good: the snow model owns Tokyo too; streets are slushy-wet under the neon (melt from waste heat)
     U.uRain.value = 0;
     U.uWet.value = bz;
@@ -397,5 +424,38 @@ export class WeatherSystem implements WorldSystem {
     for (const l of [this.near, this.bokeh, this.wake]) l.mesh.visible = this.exterior && air > 0.01;
     this.wake.setFraction(clamp(v / 18, 0, 1));
     this.steam.update(s, this.bz);
+  }
+
+  /**
+   * Two-layer atmosphere profile (shaders/aerial.ts): haze scale height per biome, a radiation-fog ground layer in
+   * Hokkaido (clear, calm nights; builds through the night, thickest before dawn, burns off after sunrise; none in
+   * snow or in a bore), humid low haze + neon in-scatter in Tokyo, clean air in the desert (haze weighting only).
+   */
+  private updateAtmosphere(s: WorldState, bz: number, dz: number) {
+    if (!ATMO.on) { U.uHaze.value.w = 0; U.uMist.value.x = 0; U.uMistTone.value.y = 0; return; }
+    const a = s.atmosphere, W = a.weather, hk = 1 - bz;
+    const bore = 1 - clamp(a.tunnelFactor, 0, 1);
+    U.uHaze.value.set((ATMO.hazeH * hk + 260 * bz) * (1 - dz) + 300 * dz, 0, 0.3, 1);
+    // radiation fog: time of night (dusk 0 → night .16 → pre-dawn .56 → dawn .74 → morning .88) × clear and calm
+    const tf = piecewise(a.clock, MIST_CLOCK);
+    const wf = (1 - smoothstep(0.3, 0.9, W.snow)) * (1 - smoothstep(0.7, 1.25, W.wind));
+    const mHk = 0.010 * ATMO.mist * tf * wf * (1 - this.cald);
+    const mTk = 0.0035 * ATMO.tkMist;
+    U.uMist.value.set((mHk * hk + mTk * bz) * (1 - dz) * bore, -2 - 4 * bz, 3 + 7 * bz, 25 + 5 * bz);
+    U.uMistTone.value.set(ATMO.tone, ATMO.neon * bz * (1 - dz) * bore, 0, 0);
+    // the four neon zones that light the air around the camera most (of the 8 nearest uploaded by the city)
+    const cp = this.camera.position, P = U.uNeonPos.value, C = U.uNeonCol.value;
+    for (let i = 0; i < 8; i++) {
+      const p = P[i], c = C[i];
+      const dx = p.x - cp.x, dy = p.y - cp.y, dzz = p.z - cp.z;
+      GLOW_KEY[i] = (c.r + c.g + c.b) / (dx * dx + dy * dy + dzz * dzz + p.w * p.w + 1);
+    }
+    for (let k = 0; k < 4; k++) {
+      let bi = 0;
+      for (let i = 1; i < 8; i++) if (GLOW_KEY[i] > GLOW_KEY[bi]) bi = i;
+      U.uGlowPos.value[k].copy(P[bi]);
+      U.uGlowCol.value[k].copy(C[bi]);
+      GLOW_KEY[bi] = -1;
+    }
   }
 }
