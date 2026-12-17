@@ -35,7 +35,7 @@ def run_profile(browser, port, name, ctx_opts, query, scenarios, out, warm_steps
     page.on('console', lambda m: logs.append({'type': m.type, 'text': m.text[:600]}))
     page.on('pageerror', lambda e: logs.append({'type': 'pageerror', 'text': str(e)[:600]}))
     t0 = time.time()
-    page.goto(f'http://127.0.0.1:{port}/?test&{query}', wait_until='load')
+    page.goto(f'http://127.0.0.1:{port}/?test&{query}', wait_until='load', timeout=180000)   # shared CI runners can take > 30 s
     page.wait_for_selector('body[data-ready="1"]', state='attached', timeout=180000)
     boot = time.time() - t0
     info = page.evaluate('() => ({tier: __NS.state.perf.tier, mobile: __NS.state.perf.isMobile, dpr: __NS.state.perf.dpr})')
